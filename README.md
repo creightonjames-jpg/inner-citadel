@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Inner Citadel
 
-## Getting Started
+A private daily practice for clearer judgment, stronger character, and more
+deliberate action. Morning preparation · in-the-moment reset · evening review,
+built on classical Stoic sources.
 
-First, run the development server:
+**Local-first by design.** No accounts, no server, no analytics. The journal
+lives in the browser's storage on the device and never leaves it.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # develop at http://localhost:3000
+npm run build      # static export to ./out
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Put it on your phone
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The build is a fully static site (`out/`). Host it on any static host
+(Netlify drop, Cloudflare Pages, a $0 static bucket — or `npx serve out` on
+your Mac and open it over your local network). Then on the phone:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **iPhone (Safari):** open the URL → Share → **Add to Home Screen**.
+- **Android (Chrome):** open the URL → Install app.
 
-## Learn More
+Once installed it works fully offline (the service worker precaches the app),
+and each device keeps its own private journal.
 
-To learn more about Next.js, take a look at the following resources:
+## Sources
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Passages are taken from public-domain translations — George Long (Marcus
+Aurelius, Epictetus), Elizabeth Carter (Epictetus), Richard M. Gummere
+(Seneca's Letters), Aubrey Stewart (Seneca's essays), R. D. Hicks (Diogenes
+Laertius) — lightly modernized. Where no public-domain translation exists
+(Musonius Rufus), passages are clearly labeled original paraphrases with real
+citations. Nothing is invented.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Stack
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js (App Router, static export) · TypeScript · Tailwind v4 · Zustand
+(localStorage persistence) · Recharts · hand-rolled service worker & PWA
+manifest. Content and design tokens live in `src/lib/content` and
+`src/app/globals.css`; the build contract for contributors is in
+`DESIGN-CONTRACT.md`.

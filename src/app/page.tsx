@@ -1,65 +1,547 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import {
+  BookOpen,
+  Download,
+  Lock,
+  MoonStar,
+  Shield,
+  Sunrise,
+  Wind,
+} from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card, CardLabel } from "@/components/ui/Card";
+import { CitadelMark, VirtueGlyph } from "@/components/CitadelMark";
+import { useCitadel, useHydrated } from "@/lib/store";
+import { getPassage, reflectionForDate, SAMPLE_INSIGHTS } from "@/lib/content";
+import { todayKey } from "@/lib/time";
+import { PHILOSOPHER_META, VIRTUES, VIRTUE_META } from "@/lib/types";
+
+/* ------------------------------------------------------------------ */
+/*  Static copy                                                        */
+/* ------------------------------------------------------------------ */
+
+const RHYTHM = [
+  {
+    icon: Sunrise,
+    title: "Morning preparation",
+    tagline: "Meet the day with intention",
+    time: "3–5 minutes",
+    body: "A short passage, a principle, and one clear question: what is within my control today?",
+  },
+  {
+    icon: Wind,
+    title: "The moment",
+    tagline: "A reset for when life presses",
+    time: "60 seconds",
+    body: "When anger, anxiety, or frustration arrives, pause and ask: what virtue does this moment require?",
+  },
+  {
+    icon: MoonStar,
+    title: "Evening review",
+    tagline: "End the day with honesty",
+    time: "5 minutes",
+    body: "Look back without flinching and decide: what action will I take tomorrow, having seen today clearly?",
+  },
+] as const;
+
+const TESTIMONIALS = [
+  {
+    quote:
+      "The morning question — what is actually in my control — has quietly changed how I walk into meetings.",
+    who: "A project manager, six weeks in",
+  },
+  {
+    quote:
+      "I expected another habit app. What I found was ten honest minutes a day, and no one watching.",
+    who: "A father of two, three months in",
+  },
+  {
+    quote:
+      "The evening review is the hard part, and the part I would not give up. It is where the practice lives.",
+    who: "A physician, one year in",
+  },
+] as const;
+
+const FAQ = [
+  {
+    q: "Is it free?",
+    a: "Yes. The full practice — morning preparation, resets, evening review, journal, and insights — is free and runs entirely on your device.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "No. There is nothing to sign up for, no email to hand over, and no password to remember. You open the app and begin.",
+  },
+  {
+    q: "Is my journal private?",
+    a: "Completely. Everything you write is stored on your device and never leaves it. There is no cloud, no sync service, and no one — including us — who can read it.",
+  },
+  {
+    q: "Is this therapy?",
+    a: "No. The Inner Citadel is a philosophical practice, not a mental-health service, and its Companion is a guide for reflection, not a therapist. If you are struggling, please reach out to a professional — in the US, you can call or text 988 any time.",
+  },
+  {
+    q: "Does it work offline?",
+    a: "Yes. It is an installable app that keeps working with no connection at all — on a plane, in the mountains, anywhere.",
+  },
+  {
+    q: "Can I export my data?",
+    a: "Yes, at any time: Markdown, JSON, plain text, or PDF. Your reflections are yours, in formats that outlive any app.",
+  },
+] as const;
+
+const PREVIEW_TABS = ["Today", "Morning", "Journal", "Insights"] as const;
+type PreviewTab = (typeof PREVIEW_TABS)[number];
+
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
+
+export default function LandingPage() {
+  const hydrated = useHydrated();
+  const onboarded = useCitadel((s) => s.profile.onboarded);
+  const enterHref = hydrated && onboarded ? "/today" : "/onboarding";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-dvh bg-bg text-ink">
+      <style>{`
+        @keyframes citadel-breathe {
+          0%, 100% { transform: scale(1); opacity: 0.55; }
+          50% { transform: scale(1.04); opacity: 0.9; }
+        }
+        .citadel-breathe {
+          animation: citadel-breathe 10s ease-in-out infinite;
+          transform-origin: center;
+        }
+        [data-motion="reduced"] .citadel-breathe { animation: none; }
+        @media (prefers-reduced-motion: reduce) {
+          .citadel-breathe { animation: none; }
+        }
+      `}</style>
+
+      {/* ---------------- Nav ---------------- */}
+      <header className="relative z-10 max-w-5xl mx-auto flex items-center justify-between px-4 sm:px-6 py-5">
+        <div className="flex items-center gap-3">
+          <CitadelMark className="w-8 h-8 text-accent" />
+          <span className="font-serif text-lg font-semibold">The Inner Citadel</span>
+        </div>
+        <ButtonLink variant="ghost" href={enterHref}>
+          Enter
+        </ButtonLink>
+      </header>
+
+      <main>
+        {/* ---------------- Hero ---------------- */}
+        <section className="relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="citadel-breathe pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-line"
+          >
+            <svg
+              viewBox="0 0 800 800"
+              fill="none"
+              className="w-[52rem] h-[52rem] sm:w-[64rem] sm:h-[64rem]"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              <circle cx="400" cy="400" r="390" stroke="currentColor" strokeWidth="1" opacity="0.35" />
+              <circle cx="400" cy="400" r="310" stroke="currentColor" strokeWidth="1" opacity="0.5" />
+              <circle cx="400" cy="400" r="230" stroke="currentColor" strokeWidth="1" opacity="0.65" />
+              <circle cx="400" cy="400" r="150" stroke="currentColor" strokeWidth="1" opacity="0.8" />
+              <circle cx="400" cy="400" r="70" stroke="currentColor" strokeWidth="1" />
+            </svg>
+          </div>
+
+          <div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-24 sm:pb-32 text-center">
+            <p className="small-caps text-accent fade-up">A daily stoic practice</p>
+            <h1 className="font-serif text-4xl sm:text-6xl font-semibold text-balance leading-[1.08] mt-5 fade-up fade-up-1">
+              Build a mind that circumstance cannot command.
+            </h1>
+            <p className="text-mute text-lg leading-relaxed max-w-xl mx-auto mt-6 fade-up fade-up-2">
+              A private daily practice for clearer judgment, stronger character, and
+              more deliberate action.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-10 fade-up fade-up-3">
+              <ButtonLink size="lg" href={enterHref}>
+                Enter the Inner Citadel
+              </ButtonLink>
+              <ButtonLink variant="ghost" size="lg" href="#rhythm">
+                See how it works
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- The daily rhythm ---------------- */}
+        <section id="rhythm" className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-8">
+          <div className="max-w-2xl">
+            <p className="small-caps text-accent">The daily rhythm</p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
+              Three small appointments with yourself
+            </h2>
+            <p className="text-mute leading-relaxed mt-4">
+              The ancients kept their practice in ordinary hours — at dawn, in the
+              moment of provocation, and by lamplight. The rhythm asks three questions:
+              what is within my control, what virtue does this moment require, and
+              what action will I take.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4 mt-10">
+            {RHYTHM.map(({ icon: Icon, title, tagline, time, body }) => (
+              <Card key={title} className="p-6">
+                <Icon className="w-6 h-6 text-accent" aria-hidden />
+                <h3 className="font-serif text-xl font-semibold mt-4">{title}</h3>
+                <p className="small-caps text-faint mt-1">
+                  {tagline} · {time}
+                </p>
+                <p className="text-mute text-sm leading-relaxed mt-3">{body}</p>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Product preview ---------------- */}
+        <ProductPreview />
+
+        {/* ---------------- Virtue compass ---------------- */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <div className="max-w-2xl">
+            <p className="small-caps text-accent">The virtue compass</p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
+              Four directions for any decision
+            </h2>
+            <p className="text-mute leading-relaxed mt-4">
+              The Stoics measured a life against four virtues. The compass keeps them
+              in reach — one to focus on each week, all four to steer by.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-10">
+            {VIRTUES.map((v) => (
+              <Card key={v} className="p-6 flex items-start gap-4">
+                <VirtueGlyph virtue={v} className="w-7 h-7 text-accent shrink-0 mt-1" />
+                <div>
+                  <h3 className="font-serif text-xl font-semibold">
+                    {VIRTUE_META[v].label}
+                    <span className="text-faint font-normal text-base"> · {VIRTUE_META[v].greek}</span>
+                  </h3>
+                  <p className="text-mute text-sm leading-relaxed mt-2">
+                    {VIRTUE_META[v].short}
+                  </p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Journal & insights examples ---------------- */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <div className="max-w-2xl">
+            <p className="small-caps text-accent">Journal and insights</p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
+              Your words, and what they quietly reveal
+            </h2>
+            <p className="text-mute leading-relaxed mt-4">
+              Every reflection lands in a private journal. Over time, the app reads
+              your own entries back to you — patterns you were too close to see.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 mt-10">
+            <Card className="p-6">
+              <CardLabel>Sample entry</CardLabel>
+              <h3 className="font-serif text-xl font-semibold mt-3">Tuesday evening</h3>
+              <p className="text-mute text-sm leading-relaxed mt-3">
+                “The meeting went badly and I noticed the heat rising before I spoke.
+                I waited. Not long — maybe four seconds — but the sentence that came
+                out was one I can stand behind. Small, but it felt like the practice
+                showing up when it counted.”
+              </p>
+              <p className="small-caps text-faint mt-4">Fictional example</p>
+            </Card>
+            <Card className="p-6">
+              <CardLabel>Insight</CardLabel>
+              <h3 className="font-serif text-xl font-semibold mt-3">
+                {SAMPLE_INSIGHTS[8].title}
+              </h3>
+              <p className="text-mute text-sm leading-relaxed mt-3">
+                {SAMPLE_INSIGHTS[8].body}
+              </p>
+              <p className="small-caps text-faint mt-4">Fictional example</p>
+            </Card>
+          </div>
+        </section>
+
+        {/* ---------------- Privacy ---------------- */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <Card className="p-8 sm:p-12">
+            <div className="max-w-2xl">
+              <Shield className="w-8 h-8 text-accent" aria-hidden />
+              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-5">
+                Your journal never leaves your device.
+              </h2>
+              <p className="text-mute leading-relaxed mt-4">
+                An examined life requires a room with the door closed. The Inner
+                Citadel is built local-only, as a matter of principle.
+              </p>
+            </div>
+            <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-4 mt-8 text-sm">
+              {[
+                { icon: Lock, text: "Everything is stored locally — no cloud, no sync, no server" },
+                { icon: Shield, text: "No accounts, no analytics, no tracking, no ads" },
+                { icon: Download, text: "Export everything, any time — Markdown, JSON, text, or PDF" },
+                { icon: BookOpen, text: "Delete it all in one tap; nothing lingers anywhere else" },
+              ].map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-start gap-3 text-mute">
+                  <Icon className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </section>
+
+        {/* ---------------- Testimonials ---------------- */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <div className="max-w-2xl">
+            <p className="small-caps text-accent">Voices from the practice</p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
+              What a quiet practice sounds like
+            </h2>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4 mt-10">
+            {TESTIMONIALS.map(({ quote, who }) => (
+              <Card key={who} className="p-6 flex flex-col">
+                <p className="small-caps text-faint">Fictional example</p>
+                <blockquote className="passage-serif text-lg leading-snug text-ink mt-3">
+                  “{quote}”
+                </blockquote>
+                <p className="text-sm text-mute mt-auto pt-4">{who}</p>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- FAQ ---------------- */}
+        <section className="max-w-2xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+          <p className="small-caps text-accent">Questions</p>
+          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
+            Asked plainly, answered plainly
+          </h2>
+          <div className="mt-8 border-t border-line">
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="group border-b border-line">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none py-4 min-h-11 font-medium text-ink hover:text-accent transition-colors [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <span
+                    aria-hidden
+                    className="text-faint text-xl leading-none transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="text-mute text-sm leading-relaxed pb-5 pr-8">{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Final CTA ---------------- */}
+        <section className="max-w-3xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
+          <CitadelMark className="w-12 h-12 text-accent mx-auto" />
+          <p className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-6">
+            The citadel is built on ordinary mornings.
+          </p>
+          <div className="mt-8">
+            <ButtonLink size="lg" href={enterHref}>
+              Enter the Inner Citadel
+            </ButtonLink>
+          </div>
+        </section>
+      </main>
+
+      {/* ---------------- Footer ---------------- */}
+      <footer className="border-t border-line">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <CitadelMark className="w-6 h-6 text-accent" />
+            <span className="text-sm text-mute">
+              Private by design. Your journal never leaves this device.
+            </span>
+          </div>
+          <p className="text-xs text-faint text-center sm:text-right">
+            Passages from public-domain translations; paraphrases clearly labeled.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </footer>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Interactive product preview                                        */
+/* ------------------------------------------------------------------ */
+
+function ProductPreview() {
+  const [tab, setTab] = useState<PreviewTab>("Today");
+  const [dateKey, setDateKey] = useState<string | null>(null);
+  useEffect(() => setDateKey(todayKey()), []);
+
+  const reflection = dateKey ? reflectionForDate(dateKey) : null;
+  const passage = reflection ? getPassage(reflection.passageId) : undefined;
+
+  return (
+    <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+      <div className="grid md:grid-cols-2 gap-10 md:gap-14 items-center">
+        <div>
+          <p className="small-caps text-accent">Inside the citadel</p>
+          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
+            A practice, not a feed
+          </h2>
+          <p className="text-mute leading-relaxed mt-4">
+            No streaks screaming for attention, no badges, no noise. Real passages
+            from Marcus Aurelius, Seneca, and Epictetus, a place to think, and a
+            record of who you are becoming. This preview is live — today it shows
+            the same reflection the app would give you.
+          </p>
+          <div
+            role="tablist"
+            aria-label="Preview screens"
+            className="flex flex-wrap gap-2 mt-8"
+          >
+            {PREVIEW_TABS.map((t) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={tab === t}
+                id={`preview-tab-${t}`}
+                aria-controls="preview-panel"
+                onClick={() => setTab(t)}
+                className={`px-4 h-11 min-h-11 rounded-full text-sm font-medium border transition-all duration-200 active:scale-[0.97] ${
+                  tab === t
+                    ? "bg-accent text-accent-ink border-accent"
+                    : "bg-transparent text-mute border-line-strong hover:border-accent hover:text-ink"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Phone bezel */}
+        <div
+          id="preview-panel"
+          role="tabpanel"
+          aria-labelledby={`preview-tab-${tab}`}
+          className="mx-auto w-full max-w-[22rem]"
+        >
+          <div className="rounded-3xl border border-line-strong bg-inset p-2.5 shadow-lift">
+            <div className="rounded-[1.35rem] bg-bg border border-line overflow-hidden">
+              <div className="flex items-center justify-between px-5 pt-4">
+                <CitadelMark className="w-5 h-5 text-accent" />
+                <span className="small-caps text-faint">{tab}</span>
+              </div>
+              <div className="px-5 py-5 min-h-[24rem]">
+                {!reflection || !passage ? (
+                  <div className="space-y-3" aria-hidden>
+                    <div className="skeleton h-6 w-2/3" />
+                    <div className="skeleton h-24" />
+                    <div className="skeleton h-16" />
+                  </div>
+                ) : tab === "Today" ? (
+                  <div className="space-y-4 fade-up">
+                    <p className="small-caps text-accent">Today’s principle</p>
+                    <p className="font-serif text-2xl font-semibold leading-snug text-balance">
+                      {reflection.principle}
+                    </p>
+                    <p className="text-sm text-mute leading-relaxed">
+                      {reflection.remember}
+                    </p>
+                    <div className="pt-2 space-y-2">
+                      {[
+                        { label: "Morning preparation", done: true },
+                        { label: "Evening review", done: false },
+                      ].map(({ label, done }) => (
+                        <div
+                          key={label}
+                          className="flex items-center justify-between rounded-field border border-line bg-raised px-4 py-3 text-sm"
+                        >
+                          <span className={done ? "text-ink" : "text-mute"}>{label}</span>
+                          <span className={`small-caps ${done ? "text-good" : "text-faint"}`}>
+                            {done ? "Done" : "Later"}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : tab === "Morning" ? (
+                  <div className="space-y-4 fade-up">
+                    <blockquote className="passage-serif text-xl leading-snug text-ink">
+                      “{passage.text}”
+                    </blockquote>
+                    <div>
+                      <p className="small-caps text-accent">
+                        {PHILOSOPHER_META[passage.philosopher].name}
+                      </p>
+                      <p className="text-xs text-faint">{passage.source}</p>
+                    </div>
+                    <div className="rounded-field border border-line bg-raised px-4 py-3">
+                      <p className="small-caps text-faint">This morning’s question</p>
+                      <p className="text-sm text-mute leading-relaxed mt-1.5">
+                        {reflection.question}
+                      </p>
+                    </div>
+                  </div>
+                ) : tab === "Journal" ? (
+                  <div className="space-y-4 fade-up">
+                    <p className="small-caps text-faint">Sample entry · fictional</p>
+                    <p className="font-serif text-xl font-semibold">On the delayed flight</p>
+                    <p className="text-sm text-mute leading-relaxed">
+                      “Three hours in the terminal and I caught myself rehearsing a
+                      complaint no one would ever hear. The delay was never mine to
+                      command — the reading, the walk, the phone call home were. I
+                      chose two of the three. Better than last time.”
+                    </p>
+                    <div className="flex gap-2">
+                      {["temperance", "travel"].map((t) => (
+                        <span
+                          key={t}
+                          className="px-3 py-1 rounded-full border border-line text-xs text-mute"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4 fade-up">
+                    <p className="small-caps text-faint">Sample insight · fictional</p>
+                    <p className="font-serif text-xl font-semibold">
+                      {SAMPLE_INSIGHTS[5].title}
+                    </p>
+                    <p className="text-sm text-mute leading-relaxed">
+                      {SAMPLE_INSIGHTS[5].body}
+                    </p>
+                    <div className="rounded-field border border-line bg-raised px-4 py-3">
+                      <p className="small-caps text-faint">Commitments kept, by week</p>
+                      <div className="flex items-end gap-2 h-16 mt-2" aria-hidden>
+                        {[3, 4, 4, 6].map((n, i) => (
+                          <div
+                            key={i}
+                            className="flex-1 bg-accent/70 rounded-sm"
+                            style={{ height: `${(n / 7) * 100}%` }}
+                          />
+                        ))}
+                      </div>
+                      <p className="text-xs text-mute mt-2">
+                        Weeks one to four: 3, 4, 4, then 6 of 7 kept.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

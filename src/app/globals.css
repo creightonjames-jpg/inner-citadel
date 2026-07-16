@@ -1,26 +1,275 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/*  The Inner Citadel — design tokens                                  */
+/*  Obsidian · charcoal · parchment · limestone · bronze · forest      */
+/* ------------------------------------------------------------------ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* raw palette */
+  --obsidian: #0e0e11;
+  --obsidian-2: #131318;
+  --charcoal: #1b1b21;
+  --charcoal-2: #232329;
+  --charcoal-3: #2c2c33;
+  --parchment: #f3eee3;
+  --parchment-2: #ebe4d3;
+  --limestone: #d9d3c4;
+  --limestone-2: #b6afa0;
+  --bronze: #a8814f;
+  --bronze-bright: #c29a63;
+  --forest: #2f4a3c;
+  --forest-bright: #4a6e5a;
+  --dawn: #e0b873;
+
+  /* semantic — dark (default) */
+  --bg: var(--obsidian);
+  --bg-raised: var(--charcoal);
+  --bg-overlay: var(--charcoal-2);
+  --bg-inset: var(--obsidian-2);
+  --ink: #ece7db;
+  --ink-mute: #a9a396;
+  --ink-faint: #767065;
+  --line: rgba(236, 231, 219, 0.1);
+  --line-strong: rgba(236, 231, 219, 0.22);
+  --accent: var(--bronze-bright);
+  --accent-ink: #14100a;
+  --accent-soft: rgba(194, 154, 99, 0.14);
+  --good: #7fa88f;
+  --good-soft: rgba(127, 168, 143, 0.15);
+  --warn: #c8a35f;
+  --danger: #c0766a;
+  --danger-soft: rgba(192, 118, 106, 0.14);
+  --focus: #d9b87c;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.28);
+  --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.45), 0 18px 48px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="light"] {
+  --bg: var(--parchment);
+  --bg-raised: #faf7ef;
+  --bg-overlay: #fefcf7;
+  --bg-inset: var(--parchment-2);
+  --ink: #23211c;
+  --ink-mute: #5c574c;
+  --ink-faint: #8a8476;
+  --line: rgba(35, 33, 28, 0.12);
+  --line-strong: rgba(35, 33, 28, 0.26);
+  --accent: #8a6836;
+  --accent-ink: #fdfbf5;
+  --accent-soft: rgba(138, 104, 54, 0.1);
+  --good: #46705a;
+  --good-soft: rgba(70, 112, 90, 0.12);
+  --warn: #8a6836;
+  --danger: #96473b;
+  --danger-soft: rgba(150, 71, 59, 0.1);
+  --focus: #6d5228;
+
+  --shadow-card: 0 1px 2px rgba(40, 34, 20, 0.06), 0 8px 24px rgba(40, 34, 20, 0.08);
+  --shadow-lift: 0 2px 6px rgba(40, 34, 20, 0.08), 0 18px 44px rgba(40, 34, 20, 0.14);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-raised: var(--bg-raised);
+  --color-overlay: var(--bg-overlay);
+  --color-inset: var(--bg-inset);
+  --color-ink: var(--ink);
+  --color-mute: var(--ink-mute);
+  --color-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus: var(--focus);
+  --color-forest: var(--forest);
+  --color-forest-bright: var(--forest-bright);
+  --color-dawn: var(--dawn);
+  --color-bronze: var(--bronze);
+
+  --font-serif: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+
+  --radius-card: 1.125rem;
+  --radius-field: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* dyslexia-friendly / easy-reading font option */
+[data-font="lexend"] body,
+[data-font="lexend"] .font-serif,
+[data-font="lexend"] .font-sans,
+[data-font="lexend"] .passage-serif {
+  font-family: var(--font-lexend), system-ui, sans-serif !important;
+  letter-spacing: 0.01em;
 }
+
+/* text size preference */
+[data-textsize="sm"] { font-size: 93.75%; }
+[data-textsize="lg"] { font-size: 112.5%; }
+[data-textsize="xl"] { font-size: 125%; }
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+}
+[data-theme="light"] { color-scheme: light; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  transition: background-color 600ms ease, color 600ms ease;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* focus visibility — WCAG 2.2 */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* passage typography */
+.passage-serif {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.small-caps {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* hairline rule with centered ornament — carved-stone divider */
+.rule-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink-faint);
+}
+.rule-ornament::before,
+.rule-ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* subtle paper grain */
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.47 0 0 0 0 0.42 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* skeleton shimmer */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-inset) 25%, var(--bg-overlay) 50%, var(--bg-inset) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* save ripple */
+@keyframes ripple-out {
+  from { transform: scale(0.3); opacity: 0.5; }
+  to { transform: scale(2.4); opacity: 0; }
+}
+.ripple-ring {
+  animation: ripple-out 1100ms cubic-bezier(0.2, 0.6, 0.35, 1) forwards;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fade-up 600ms cubic-bezier(0.22, 0.8, 0.35, 1) both; }
+.fade-up-1 { animation-delay: 80ms; }
+.fade-up-2 { animation-delay: 160ms; }
+.fade-up-3 { animation-delay: 240ms; }
+.fade-up-4 { animation-delay: 320ms; }
+.fade-up-5 { animation-delay: 400ms; }
+
+/* progress ring stroke transition */
+.ring-progress {
+  transition: stroke-dashoffset 900ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* prose styling for interpretations & journal rendering */
+.prose-citadel {
+  line-height: 1.72;
+  color: var(--ink);
+}
+.prose-citadel p + p { margin-top: 0.9em; }
+.prose-citadel strong { font-weight: 600; }
+.prose-citadel em { font-style: italic; }
+.prose-citadel ul { list-style: disc; padding-left: 1.25rem; margin: 0.6em 0; }
+.prose-citadel h1, .prose-citadel h2, .prose-citadel h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  margin: 1.1em 0 0.4em;
+}
+.prose-citadel blockquote {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink-mute);
+  margin: 0.8em 0;
+}
+
+/* respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* hide scrollbars on chip rows while keeping scroll */
+.scroll-chips { scrollbar-width: none; }
+.scroll-chips::-webkit-scrollbar { display: none; }
+
+/* print styles for PDF export */
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  .no-print { display: none !important; }
 }

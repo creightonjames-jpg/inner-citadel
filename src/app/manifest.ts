@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BASE } from "@/lib/base";
 
 export const dynamic = "force-static";
 
@@ -8,8 +9,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Citadel",
     description:
       "A private daily practice for clearer judgment, stronger character, and more deliberate action.",
-    id: "/",
-    start_url: "/today",
+    id: `${BASE}/`,
+    start_url: `${BASE}/today/`,
+    scope: `${BASE}/`,
     display: "standalone",
     orientation: "portrait",
     background_color: "#0e0e11",
@@ -17,19 +19,19 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["lifestyle", "health", "education"],
     icons: [
       {
-        src: "/icons/icon-192.png",
+        src: `${BASE}/icons/icon-192.png`,
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-512.png",
+        src: `${BASE}/icons/icon-512.png`,
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-maskable-512.png",
+        src: `${BASE}/icons/icon-maskable-512.png`,
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
@@ -40,18 +42,18 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "Stoic Reset",
         short_name: "Reset",
         description: "What is within my control?",
-        url: "/reset",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+        url: `${BASE}/reset/`,
+        icons: [{ src: `${BASE}/icons/icon-192.png`, sizes: "192x192" }],
       },
       {
         name: "Morning preparation",
-        url: "/morning",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+        url: `${BASE}/morning/`,
+        icons: [{ src: `${BASE}/icons/icon-192.png`, sizes: "192x192" }],
       },
       {
         name: "Evening review",
-        url: "/evening",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+        url: `${BASE}/evening/`,
+        icons: [{ src: `${BASE}/icons/icon-192.png`, sizes: "192x192" }],
       },
     ],
   };

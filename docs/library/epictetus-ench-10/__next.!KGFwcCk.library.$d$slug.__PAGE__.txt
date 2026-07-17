@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[19171,["/inner-citadel/_next/static/chunks/05-c3ty_6dwfk.js","/inner-citadel/_next/static/chunks/1-8s9_t85wwr4.js","/inner-citadel/_next/static/chunks/1eevxov0pl9vf.js","/inner-citadel/_next/static/chunks/2-lu48s2x9yxo.js","/inner-citadel/_next/static/chunks/28zh03dx99_y9.js"],"PassageDetail"]
+3:I[97367,["/inner-citadel/_next/static/chunks/05-c3ty_6dwfk.js","/inner-citadel/_next/static/chunks/1-8s9_t85wwr4.js"],"OutletBoundary"]
+4:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"slug":"epictetus-ench-10"}],[["$","script","script-0",{"src":"/inner-citadel/_next/static/chunks/2-lu48s2x9yxo.js","async":true}],["$","script","script-1",{"src":"/inner-citadel/_next/static/chunks/28zh03dx99_y9.js","async":true}]],["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"5e4UbAvdKgx9lDxc7s4Oq"}
+5:null

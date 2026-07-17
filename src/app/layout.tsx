@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter, Lexend } from "next/font/google";
 import "./globals.css";
 import { BootScript } from "@/components/BootScript";
+import { BASE } from "@/lib/base";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -28,15 +29,17 @@ export const metadata: Metadata = {
   description:
     "A private daily practice for clearer judgment, stronger character, and more deliberate action.",
   applicationName: "The Inner Citadel",
-  manifest: "/manifest.webmanifest",
+  manifest: `${BASE}/manifest.webmanifest`,
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
     title: "Inner Citadel",
   },
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [
+      { url: `${BASE}/icons/icon-192.png`, sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: `${BASE}/icons/apple-touch-icon.png`, sizes: "180x180" }],
   },
 };
 

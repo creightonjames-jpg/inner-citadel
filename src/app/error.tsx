@@ -2,6 +2,7 @@
 
 import { CitadelMark } from "@/components/CitadelMark";
 import { Button } from "@/components/ui/Button";
+import { BASE } from "@/lib/base";
 
 export default function ErrorPage({
   error,
@@ -25,7 +26,7 @@ export default function ErrorPage({
       )}
       <div className="flex gap-3 mt-8">
         <Button onClick={reset}>Try again</Button>
-        <Button variant="ghost" onClick={() => (window.location.href = "/today/")}>
+        <Button variant="ghost" onClick={() => (window.location.href = `${BASE}/today/`)}>
           Return to today
         </Button>
       </div>

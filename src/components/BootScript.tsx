@@ -1,3 +1,5 @@
+import { BASE } from "@/lib/base";
+
 /**
  * Runs before first paint: applies saved appearance preferences to <html>
  * so there is no flash, and registers the service worker in production.
@@ -24,7 +26,7 @@ export function BootScript() {
   }
   if ("serviceWorker" in navigator && location.hostname !== "localhost") {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js").catch(function () {});
+      navigator.serviceWorker.register("${BASE}/sw.js").catch(function () {});
     });
   }
 })();

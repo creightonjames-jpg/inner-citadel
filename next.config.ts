@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
   output: "export",
   images: { unoptimized: true },
   trailingSlash: true,
+  // For hosting under a subpath (e.g. GitHub Pages project sites at
+  // https://<user>.github.io/<repo>/), build with:
+  //   NEXT_PUBLIC_BASE_PATH=/<repo> npm run build
+  basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? "",
 };
 
 export default nextConfig;

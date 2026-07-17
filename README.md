@@ -15,17 +15,39 @@ npm run dev        # develop at http://localhost:3000
 npm run build      # static export to ./out
 ```
 
-## Put it on your phone
+## Publish on GitHub Pages (easiest path to your phone)
 
-The build is a fully static site (`out/`). Host it on any static host
-(Netlify drop, Cloudflare Pages, a $0 static bucket — or `npx serve out` on
-your Mac and open it over your local network). Then on the phone:
+The repo ships with a prebuilt site in **`docs/`**, built for a repo named
+`inner-citadel`:
+
+1. Create a new GitHub repository named **`inner-citadel`** (public).
+2. Push this project to it:
+   ```bash
+   git remote add origin https://github.com/<your-username>/inner-citadel.git
+   git push -u origin main
+   ```
+3. On GitHub: **Settings → Pages → Build and deployment** → Source: *Deploy
+   from a branch* → Branch: `main`, folder: **`/docs`** → Save.
+4. After a minute the site is live at
+   `https://<your-username>.github.io/inner-citadel/`.
+
+Then on the phone:
 
 - **iPhone (Safari):** open the URL → Share → **Add to Home Screen**.
 - **Android (Chrome):** open the URL → Install app.
 
 Once installed it works fully offline (the service worker precaches the app),
 and each device keeps its own private journal.
+
+To rebuild `docs/` after code changes:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/inner-citadel npm run build && rm -rf docs && cp -R out docs && touch docs/.nojekyll
+```
+
+If you use a different repo name, use `NEXT_PUBLIC_BASE_PATH=/<repo-name>`.
+For hosting at a domain root (Netlify, Cloudflare Pages, custom domain), build
+with no base path: `npm run build` and deploy `out/`.
 
 ## Sources
 

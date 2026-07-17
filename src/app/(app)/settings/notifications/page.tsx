@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/AppShell";
 import { Card, CardLabel } from "@/components/ui/Card";
 import { Chips, Input } from "@/components/ui/Field";
+import { BASE } from "@/lib/base";
 import { useCitadel, useHydrated } from "@/lib/store";
 import { todayKey } from "@/lib/time";
 
@@ -60,13 +61,13 @@ export default function NotificationsPage() {
             slot: "morning",
             time: settings.morningTime,
             body: "Begin deliberately. A few minutes of morning preparation before the day begins its demands.",
-            href: "/morning",
+            href: `${BASE}/morning/`,
           },
           {
             slot: "evening",
             time: settings.eveningTime,
             body: "Review the day before it closes — what went well, what fell short, what to carry forward.",
-            href: "/evening",
+            href: `${BASE}/evening/`,
           },
         ];
       if (settings.middayReset) {
@@ -74,7 +75,7 @@ export default function NotificationsPage() {
           slot: "midday",
           time: "13:00",
           body: "A midday pause. Set aside what is not yours; return to what is.",
-          href: "/reset",
+          href: `${BASE}/reset/`,
         });
       }
       for (const s of slots) {
@@ -85,7 +86,7 @@ export default function NotificationsPage() {
         try {
           const n = new Notification("What is within my control?", {
             body: s.body,
-            icon: "/icons/icon-192.png",
+            icon: `${BASE}/icons/icon-192.png`,
             tag: `citadel-${s.slot}`,
           });
           n.onclick = () => {

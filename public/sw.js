@@ -3,8 +3,11 @@
  * offline fallback. Everything the app needs ships in the static export,
  * so once visited it works fully offline. */
 
-const VERSION = "citadel-v1";
-const OFFLINE_URL = "/offline/";
+const VERSION = "citadel-v2";
+// Serve from any base path (domain root or a GitHub Pages project subpath):
+// everything is resolved against the service worker's own location.
+const BASE = self.location.pathname.replace(/\/sw\.js$/, "");
+const OFFLINE_URL = BASE + "/offline/";
 const PRECACHE = [
   "/",
   "/today/",
@@ -25,7 +28,7 @@ const PRECACHE = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-];
+].map((p) => BASE + p);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -77,7 +80,11 @@ self.addEventListener("fetch", (event) => {
       (hit) =>
         hit ||
         fetch(request).then((response) => {
-          if (response.ok && (url.pathname.startsWith("/_next/") || url.pathname.startsWith("/icons/"))) {
+          if (
+            response.ok &&
+            (url.pathname.startsWith(BASE + "/_next/") ||
+              url.pathname.startsWith(BASE + "/icons/"))
+          ) {
             const copy = response.clone();
             caches.open(VERSION).then((cache) => cache.put(request, copy));
           }

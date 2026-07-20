@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useCitadel, useHydrated } from "@/lib/store";
+import { aphorismForDate } from "@/lib/content";
 import { todayKey, formatDate } from "@/lib/time";
 import {
   MOODS,
@@ -14,11 +15,9 @@ import {
 } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { Card, CardLabel, Divider } from "@/components/ui/Card";
-import { Textarea, Chips } from "@/components/ui/Field";
 import { VirtueGlyph } from "@/components/CitadelMark";
 
-type Step = "review" | "virtue" | "forward" | "notes" | "done";
-const ORDER: Step[] = ["review", "virtue", "forward", "notes", "done"];
+type Step = "kept" | "virtue" | "mood" | "done";
 
 export default function EveningPage() {
   const router = useRouter();
@@ -28,44 +27,39 @@ export default function EveningPage() {
   const existing = useCitadel((s) => s.evenings[todayKey()]);
 
   const date = todayKey();
-  const [step, setStep] = useState<Step>("review");
-  const [didWell, setDidWell] = useState("");
-  const [beneathValues, setBeneathValues] = useState("");
-  const [resisted, setResisted] = useState("");
+  const closing = aphorismForDate(date, 7);
+
+  // if no morning practice was chosen, the "kept" step is skipped
+  const hasPractice = Boolean(morning?.practice);
+  const ORDER: Step[] = hasPractice
+    ? ["kept", "virtue", "mood", "done"]
+    : ["virtue", "mood", "done"];
+
+  // step state starts null and resolves to ORDER[0] at render time —
+  // ORDER depends on persisted data that isn't available on first render
+  const [stepState, setStepState] = useState<Step | null>(null);
+  const step = stepState ?? ORDER[0];
+  const setStep = (s: Step) => setStepState(s);
+  const [kept, setKept] = useState<"yes" | "partly" | "no" | null>(null);
   const [virtuePracticed, setVirtuePracticed] = useState<Virtue | null>(null);
-  const [lesson, setLesson] = useState("");
-  const [tomorrow, setTomorrow] = useState("");
-  const [notes, setNotes] = useState("");
   const [mood, setMood] = useState<Mood | null>(null);
-  const [gratitude, setGratitude] = useState("");
-  const [keptCommitment, setKeptCommitment] = useState<boolean | null>(null);
 
   const idx = ORDER.indexOf(step);
+  const steps = ORDER.length - 1;
 
-  function next() {
-    setStep(ORDER[idx + 1]);
-    window.scrollTo({ top: 0 });
-  }
-  function back() {
-    setStep(ORDER[idx - 1]);
-  }
-
-  function finish() {
-    saveEvening({
-      date,
-      didWell: didWell.trim(),
-      beneathValues: beneathValues.trim(),
-      resisted: resisted.trim(),
-      virtuePracticed,
-      lesson: lesson.trim(),
-      tomorrow: tomorrow.trim(),
-      notes: notes.trim(),
-      mood,
-      gratitude: gratitude.trim(),
-      keptCommitment,
-      completedAt: new Date().toISOString(),
-    });
-    setStep("done");
+  function advance(from: Step, patch?: Partial<{ kept: typeof kept; virtue: Virtue; mood: Mood | null }>) {
+    const i = ORDER.indexOf(from);
+    const nextStep = ORDER[i + 1];
+    if (nextStep === "done") {
+      saveEvening({
+        date,
+        keptPractice: patch?.kept ?? kept,
+        virtuePracticed: patch?.virtue ?? virtuePracticed,
+        mood: patch?.mood !== undefined ? patch.mood : mood,
+        completedAt: new Date().toISOString(),
+      });
+    }
+    setStep(nextStep);
     window.scrollTo({ top: 0 });
   }
 
@@ -78,22 +72,20 @@ export default function EveningPage() {
     );
   }
 
-  if (existing && step === "review") {
+  if (existing && step === ORDER[0]) {
     return (
       <main className="w-full max-w-2xl mx-auto px-4 sm:px-6 py-10">
         <p className="small-caps text-accent">{formatDate(date)}</p>
         <h1 className="font-serif text-3xl font-semibold mt-1">
           The day has been reviewed.
         </h1>
-        <p className="text-mute mt-2">
-          Tonight’s review is kept in your journal. Rest is also a practice.
-        </p>
+        <p className="text-mute mt-2">Rest is also a practice.</p>
         <div className="flex gap-3 mt-6">
           <Button variant="secondary" onClick={() => setStep("virtue")}>
             Revise it
           </Button>
-          <Button variant="ghost" onClick={() => router.push("/journal")}>
-            See it in the journal
+          <Button variant="ghost" onClick={() => router.push("/today")}>
+            Back to today
           </Button>
         </div>
       </main>
@@ -101,18 +93,20 @@ export default function EveningPage() {
   }
 
   return (
-    <main className="w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 md:py-12">
+    <main className="w-full max-w-lg mx-auto px-4 sm:px-6 py-8 md:py-12">
       {step !== "done" && (
         <nav aria-label="Evening steps" className="flex items-center gap-2 mb-8 no-print">
           <button
-            onClick={() => (idx === 0 ? router.push("/today") : back())}
+            onClick={() =>
+              idx === 0 ? router.push("/today") : setStep(ORDER[idx - 1])
+            }
             aria-label={idx === 0 ? "Back to today" : "Previous step"}
             className="p-2 -ml-2 text-mute hover:text-ink rounded-full"
           >
             <ArrowLeft className="w-5 h-5" aria-hidden />
           </button>
           <div className="flex gap-1.5 mx-auto" aria-hidden>
-            {ORDER.slice(0, 4).map((s, i) => (
+            {ORDER.slice(0, steps).map((s, i) => (
               <span
                 key={s}
                 className={`h-1.5 rounded-full transition-all duration-500 ${
@@ -122,59 +116,69 @@ export default function EveningPage() {
             ))}
           </div>
           <span className="text-xs text-faint tabular-nums w-9 text-right">
-            {Math.min(idx + 1, 4)}/4
+            {idx + 1}/{steps}
           </span>
         </nav>
       )}
 
-      {step === "review" && (
+      {step === "kept" && morning && (
         <div className="fade-up space-y-6">
           <div>
             <p className="small-caps text-accent">{formatDate(date)} · evening review</p>
-            <h1 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
-              Call the day before a friendly court.
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
+              This morning you chose a practice.
             </h1>
-            <p className="text-mute mt-2 leading-relaxed">
-              Seneca reviewed each day before sleep — not to punish himself,
-              but so tomorrow could inherit the lesson.
-            </p>
           </div>
-          <Textarea
-            label="What did I do well today?"
-            rows={3}
-            value={didWell}
-            onChange={(e) => setDidWell(e.target.value)}
-            placeholder="Name it plainly — it counts."
-          />
-          <Textarea
-            label="Where did I act beneath my values?"
-            optional
-            rows={3}
-            value={beneathValues}
-            onChange={(e) => setBeneathValues(e.target.value)}
-            placeholder="Observation, not sentencing."
-          />
-          <Textarea
-            label="What was outside my control that I resisted anyway?"
-            optional
-            rows={3}
-            value={resisted}
-            onChange={(e) => setResisted(e.target.value)}
-            placeholder="Traffic, verdicts, other people’s moods…"
-          />
-          <Button size="lg" onClick={next} className="w-full sm:w-auto">
-            Continue <ArrowRight className="w-4 h-4" aria-hidden />
-          </Button>
+          <Card className="p-5">
+            <CardLabel>Today’s practice</CardLabel>
+            <p className="mt-2 leading-relaxed">{morning.practice.split(" — ")[0]}</p>
+            <p className="text-sm text-mute mt-1 leading-relaxed">
+              {morning.practice.split(" — ")[1] ?? ""}
+            </p>
+          </Card>
+          <div className="grid gap-2.5" role="radiogroup" aria-label="Did you keep it?">
+            {(
+              [
+                { id: "yes", label: "Kept it", sub: "Name it plainly — it counts." },
+                { id: "partly", label: "Partly", sub: "A rep is a rep." },
+                { id: "no", label: "Not today", sub: "Observation, not sentencing. Tomorrow inherits the lesson." },
+              ] as const
+            ).map((o) => (
+              <button
+                key={o.id}
+                role="radio"
+                aria-checked={kept === o.id}
+                onClick={() => {
+                  setKept(o.id);
+                  setTimeout(() => advance("kept", { kept: o.id }), 250);
+                }}
+                className={`min-h-14 p-4 text-left rounded-card border transition-all duration-200 active:scale-[0.98] ${
+                  kept === o.id
+                    ? "border-accent bg-accent-soft"
+                    : "border-line bg-raised hover:border-line-strong"
+                }`}
+              >
+                <p className="font-medium">{o.label}</p>
+                <p className="text-sm text-mute mt-0.5">{o.sub}</p>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
       {step === "virtue" && (
         <div className="fade-up space-y-6">
           <div>
-            <p className="small-caps text-accent">The compass, at dusk</p>
+            {!hasPractice && (
+              <p className="small-caps text-accent">{formatDate(date)} · evening review</p>
+            )}
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
-              Which virtue did you practice today?
+              Which virtue did today ask of you?
             </h1>
+            <p className="text-mute mt-2">
+              Seneca reviewed each day before sleep — not to punish himself, but
+              so tomorrow could inherit the lesson.
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Virtue practiced">
             {VIRTUES.map((v) => (
@@ -182,7 +186,10 @@ export default function EveningPage() {
                 key={v}
                 role="radio"
                 aria-checked={virtuePracticed === v}
-                onClick={() => setVirtuePracticed(v)}
+                onClick={() => {
+                  setVirtuePracticed(v);
+                  setTimeout(() => advance("virtue", { virtue: v }), 250);
+                }}
                 className={`p-4 min-h-14 rounded-card border text-left transition-all duration-200 active:scale-[0.98] ${
                   virtuePracticed === v
                     ? "border-accent bg-accent-soft"
@@ -196,91 +203,39 @@ export default function EveningPage() {
               </button>
             ))}
           </div>
-          {morning && (
-            <Card className="p-5">
-              <CardLabel>This morning you committed to</CardLabel>
-              <p className="mt-2 leading-relaxed">{morning.commitment || "—"}</p>
-              <div className="mt-4">
-                <Chips
-                  label="Did you keep it?"
-                  options={[
-                    { id: "yes", label: "Kept it" },
-                    { id: "partly", label: "Partly" },
-                    { id: "no", label: "Not today" },
-                  ]}
-                  value={
-                    keptCommitment === null ? null : keptCommitment ? "yes" : "no"
-                  }
-                  onChange={(id) => setKeptCommitment(id !== "no")}
-                />
-              </div>
-            </Card>
-          )}
-          <Button size="lg" onClick={next} className="w-full sm:w-auto">
-            Continue <ArrowRight className="w-4 h-4" aria-hidden />
-          </Button>
         </div>
       )}
 
-      {step === "forward" && (
+      {step === "mood" && (
         <div className="fade-up space-y-6">
           <div>
-            <p className="small-caps text-accent">Carry it forward</p>
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
-              What should tomorrow inherit?
+              How does tonight feel?
             </h1>
+            <p className="text-mute mt-2">Optional — one honest tap.</p>
           </div>
-          <Textarea
-            label="What lesson should I carry forward?"
-            rows={3}
-            value={lesson}
-            onChange={(e) => setLesson(e.target.value)}
-          />
-          <Textarea
-            label="What will I do differently tomorrow?"
-            optional
-            rows={3}
-            value={tomorrow}
-            onChange={(e) => setTomorrow(e.target.value)}
-          />
-          <Button size="lg" onClick={next} className="w-full sm:w-auto">
-            Continue <ArrowRight className="w-4 h-4" aria-hidden />
-          </Button>
-        </div>
-      )}
-
-      {step === "notes" && (
-        <div className="fade-up space-y-6">
-          <div>
-            <p className="small-caps text-accent">Before sleep</p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
-              Gratitude, mood, and anything else.
-            </h1>
+          <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Mood">
+            {MOODS.map((m) => (
+              <button
+                key={m.id}
+                role="radio"
+                aria-checked={mood === m.id}
+                onClick={() => {
+                  setMood(m.id);
+                  setTimeout(() => advance("mood", { mood: m.id }), 250);
+                }}
+                className={`min-h-14 p-4 rounded-card border text-left font-medium transition-all duration-200 active:scale-[0.98] ${
+                  mood === m.id
+                    ? "border-accent bg-accent-soft"
+                    : "border-line bg-raised hover:border-line-strong"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
-          <Textarea
-            label="One thing I am grateful for"
-            optional
-            rows={2}
-            value={gratitude}
-            onChange={(e) => setGratitude(e.target.value)}
-            placeholder="It happened — and having-happened cannot be taken."
-          />
-          <Chips
-            label="How does tonight feel?"
-            options={MOODS.map((m) => ({ id: m.id, label: m.label }))}
-            value={mood}
-            onChange={(id) => setMood(id === mood ? null : (id as Mood))}
-          />
-          <Textarea
-            label="Journal notes"
-            optional
-            rows={5}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            hint="Freeform. Markdown-style **bold** and *italic* render in the journal."
-          />
-          <Button size="lg" onClick={finish} className="w-full sm:w-auto">
-            Close the day
+          <Button variant="ghost" className="w-full" onClick={() => advance("mood", { mood: null })}>
+            Skip — close the day
           </Button>
         </div>
       )}
@@ -302,10 +257,14 @@ export default function EveningPage() {
             you ended it by examining it — and that was the practice.
           </p>
           <Divider />
-          <div className="flex gap-3">
+          <blockquote className="max-w-sm">
+            <p className="passage-serif text-lg text-mute text-balance">“{closing.text}”</p>
+            <footer className="small-caps text-faint mt-3">{closing.source}</footer>
+          </blockquote>
+          <div className="flex gap-3 mt-8">
             <Button onClick={() => router.push("/today")}>Return to today</Button>
-            <Button variant="ghost" onClick={() => router.push("/journal")}>
-              Open the journal
+            <Button variant="ghost" onClick={() => router.push("/library")}>
+              Read a little more
             </Button>
           </div>
         </div>

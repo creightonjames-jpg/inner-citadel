@@ -5,13 +5,11 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type {
   EveningEntry,
-  JournalNote,
   MorningEntry,
   Profile,
   ResetEntry,
   Settings,
   Virtue,
-  WeeklyReview,
 } from "./types";
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS } from "./types";
 import { addDays, todayKey } from "./time";
@@ -22,19 +20,12 @@ interface CitadelState {
   mornings: Record<string, MorningEntry>;
   evenings: Record<string, EveningEntry>;
   resets: ResetEntry[];
-  notes: JournalNote[];
-  weeklies: WeeklyReview[];
 
   setProfile: (patch: Partial<Profile>) => void;
   setSettings: (patch: Partial<Settings>) => void;
   saveMorning: (entry: MorningEntry) => void;
   saveEvening: (entry: EveningEntry) => void;
   addReset: (entry: ResetEntry) => void;
-  addNote: (note: JournalNote) => void;
-  updateNote: (id: string, patch: Partial<JournalNote>) => void;
-  deleteNote: (id: string) => void;
-  saveWeekly: (review: WeeklyReview) => void;
-  deleteWeekly: (id: string) => void;
   setWeeklyVirtue: (v: Virtue) => void;
   eraseAll: () => void;
 }
@@ -47,8 +38,6 @@ export const useCitadel = create<CitadelState>()(
       mornings: {},
       evenings: {},
       resets: [],
-      notes: [],
-      weeklies: [],
 
       setProfile: (patch) =>
         set((s) => ({ profile: { ...s.profile, ...patch } })),
@@ -59,23 +48,6 @@ export const useCitadel = create<CitadelState>()(
       saveEvening: (entry) =>
         set((s) => ({ evenings: { ...s.evenings, [entry.date]: entry } })),
       addReset: (entry) => set((s) => ({ resets: [entry, ...s.resets] })),
-      addNote: (note) => set((s) => ({ notes: [note, ...s.notes] })),
-      updateNote: (id, patch) =>
-        set((s) => ({
-          notes: s.notes.map((n) =>
-            n.id === id
-              ? { ...n, ...patch, updatedAt: new Date().toISOString() }
-              : n
-          ),
-        })),
-      deleteNote: (id) =>
-        set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })),
-      saveWeekly: (review) =>
-        set((s) => ({
-          weeklies: [review, ...s.weeklies.filter((w) => w.id !== review.id)],
-        })),
-      deleteWeekly: (id) =>
-        set((s) => ({ weeklies: s.weeklies.filter((w) => w.id !== id) })),
       setWeeklyVirtue: (v) =>
         set((s) => ({
           profile: {
@@ -91,8 +63,6 @@ export const useCitadel = create<CitadelState>()(
           mornings: {},
           evenings: {},
           resets: [],
-          notes: [],
-          weeklies: [],
         }),
     }),
     { name: "citadel-store" }
@@ -142,7 +112,7 @@ export function currentStreak(
   return streak;
 }
 
-/** 0..1 completion of today's rhythm (morning, evening; reset counts as bonus). */
+/** 0..1 completion of today's rhythm (morning, evening). */
 export function todayProgress(
   s: Pick<CitadelState, "mornings" | "evenings" | "resets">
 ): number {

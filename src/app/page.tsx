@@ -3,18 +3,23 @@
 import { useEffect, useState } from "react";
 import {
   BookOpen,
-  Download,
   Lock,
   MoonStar,
   Shield,
   Sunrise,
+  Trash2,
   Wind,
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card, CardLabel } from "@/components/ui/Card";
 import { CitadelMark, VirtueGlyph } from "@/components/CitadelMark";
 import { useCitadel, useHydrated } from "@/lib/store";
-import { getPassage, reflectionForDate, SAMPLE_INSIGHTS } from "@/lib/content";
+import {
+  aphorismForDate,
+  getPassage,
+  GUIDES,
+  reflectionForDate,
+} from "@/lib/content";
 import { todayKey } from "@/lib/time";
 import { PHILOSOPHER_META, VIRTUES, VIRTUE_META } from "@/lib/types";
 
@@ -27,8 +32,8 @@ const RHYTHM = [
     icon: Sunrise,
     title: "Morning preparation",
     tagline: "Meet the day with intention",
-    time: "3–5 minutes",
-    body: "A short passage, a principle, and one clear question: what is within my control today?",
+    time: "3 minutes",
+    body: "A short reading and two taps — a passage, a principle, and one clear question: what is within my control today?",
   },
   {
     icon: Wind,
@@ -41,8 +46,8 @@ const RHYTHM = [
     icon: MoonStar,
     title: "Evening review",
     tagline: "End the day with honesty",
-    time: "5 minutes",
-    body: "Look back without flinching and decide: what action will I take tomorrow, having seen today clearly?",
+    time: "3 taps",
+    body: "Look back without flinching and decide: what action will I take tomorrow, having seen today clearly? Three taps record the answer.",
   },
 ] as const;
 
@@ -67,15 +72,19 @@ const TESTIMONIALS = [
 const FAQ = [
   {
     q: "Is it free?",
-    a: "Yes. The full practice — morning preparation, resets, evening review, journal, and insights — is free and runs entirely on your device.",
+    a: "Yes. The full practice — morning preparation, resets, evening review, the library, and the guides — is free and runs entirely on your device.",
   },
   {
     q: "Do I need an account?",
     a: "No. There is nothing to sign up for, no email to hand over, and no password to remember. You open the app and begin.",
   },
   {
-    q: "Is my journal private?",
-    a: "Completely. Everything you write is stored on your device and never leaves it. There is no cloud, no sync service, and no one — including us — who can read it.",
+    q: "Is my data private?",
+    a: "Completely. The app stores only your daily taps and preferences, on your device. Nothing is written, and nothing leaves the phone — there is no cloud, no sync service, and no one, including us, who can see it.",
+  },
+  {
+    q: "How much does it ask of me?",
+    a: "About three minutes in the morning — a reading and two taps — and three taps at night. There is nothing to write.",
   },
   {
     q: "Is this therapy?",
@@ -85,13 +94,9 @@ const FAQ = [
     q: "Does it work offline?",
     a: "Yes. It is an installable app that keeps working with no connection at all — on a plane, in the mountains, anywhere.",
   },
-  {
-    q: "Can I export my data?",
-    a: "Yes, at any time: Markdown, JSON, plain text, or PDF. Your reflections are yours, in formats that outlive any app.",
-  },
 ] as const;
 
-const PREVIEW_TABS = ["Today", "Morning", "Journal", "Insights"] as const;
+const PREVIEW_TABS = ["Today", "Morning", "Library", "Guides"] as const;
 type PreviewTab = (typeof PREVIEW_TABS)[number];
 
 /* ------------------------------------------------------------------ */
@@ -232,42 +237,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ---------------- Journal & insights examples ---------------- */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
-          <div className="max-w-2xl">
-            <p className="small-caps text-accent">Journal and insights</p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
-              Your words, and what they quietly reveal
-            </h2>
-            <p className="text-mute leading-relaxed mt-4">
-              Every reflection lands in a private journal. Over time, the app reads
-              your own entries back to you — patterns you were too close to see.
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 mt-10">
-            <Card className="p-6">
-              <CardLabel>Sample entry</CardLabel>
-              <h3 className="font-serif text-xl font-semibold mt-3">Tuesday evening</h3>
-              <p className="text-mute text-sm leading-relaxed mt-3">
-                “The meeting went badly and I noticed the heat rising before I spoke.
-                I waited. Not long — maybe four seconds — but the sentence that came
-                out was one I can stand behind. Small, but it felt like the practice
-                showing up when it counted.”
-              </p>
-              <p className="small-caps text-faint mt-4">Fictional example</p>
-            </Card>
-            <Card className="p-6">
-              <CardLabel>Insight</CardLabel>
-              <h3 className="font-serif text-xl font-semibold mt-3">
-                {SAMPLE_INSIGHTS[8].title}
-              </h3>
-              <p className="text-mute text-sm leading-relaxed mt-3">
-                {SAMPLE_INSIGHTS[8].body}
-              </p>
-              <p className="small-caps text-faint mt-4">Fictional example</p>
-            </Card>
-          </div>
-        </section>
+        {/* ---------------- Library & guides ---------------- */}
+        <LibraryAndGuides />
 
         {/* ---------------- Privacy ---------------- */}
         <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
@@ -275,7 +246,7 @@ export default function LandingPage() {
             <div className="max-w-2xl">
               <Shield className="w-8 h-8 text-accent" aria-hidden />
               <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-5">
-                Your journal never leaves your device.
+                Nothing you do here leaves your device.
               </h2>
               <p className="text-mute leading-relaxed mt-4">
                 An examined life requires a room with the door closed. The Inner
@@ -286,8 +257,8 @@ export default function LandingPage() {
               {[
                 { icon: Lock, text: "Everything is stored locally — no cloud, no sync, no server" },
                 { icon: Shield, text: "No accounts, no analytics, no tracking, no ads" },
-                { icon: Download, text: "Export everything, any time — Markdown, JSON, text, or PDF" },
-                { icon: BookOpen, text: "Delete it all in one tap; nothing lingers anywhere else" },
+                { icon: BookOpen, text: "45 annotated passages · 39 aphorisms · 10 practical guides" },
+                { icon: Trash2, text: "Delete it all in one tap; nothing lingers anywhere else" },
               ].map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-start gap-3 text-mute">
                   <Icon className="w-4 h-4 text-accent shrink-0 mt-0.5" aria-hidden />
@@ -363,7 +334,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-3">
             <CitadelMark className="w-6 h-6 text-accent" />
             <span className="text-sm text-mute">
-              Private by design. Your journal never leaves this device.
+              Private by design. Nothing you do here leaves your device.
             </span>
           </div>
           <p className="text-xs text-faint text-center sm:text-right">
@@ -386,6 +357,7 @@ function ProductPreview() {
 
   const reflection = dateKey ? reflectionForDate(dateKey) : null;
   const passage = reflection ? getPassage(reflection.passageId) : undefined;
+  const aphorism = dateKey ? aphorismForDate(dateKey, 1) : null;
 
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
@@ -440,7 +412,7 @@ function ProductPreview() {
                 <span className="small-caps text-faint">{tab}</span>
               </div>
               <div className="px-5 py-5 min-h-[24rem]">
-                {!reflection || !passage ? (
+                {!reflection || !passage || !aphorism ? (
                   <div className="space-y-3" aria-hidden>
                     <div className="skeleton h-6 w-2/3" />
                     <div className="skeleton h-24" />
@@ -490,50 +462,40 @@ function ProductPreview() {
                       </p>
                     </div>
                   </div>
-                ) : tab === "Journal" ? (
+                ) : tab === "Library" ? (
                   <div className="space-y-4 fade-up">
-                    <p className="small-caps text-faint">Sample entry · fictional</p>
-                    <p className="font-serif text-xl font-semibold">On the delayed flight</p>
-                    <p className="text-sm text-mute leading-relaxed">
-                      “Three hours in the terminal and I caught myself rehearsing a
-                      complaint no one would ever hear. The delay was never mine to
-                      command — the reading, the walk, the phone call home were. I
-                      chose two of the three. Better than last time.”
-                    </p>
-                    <div className="flex gap-2">
-                      {["temperance", "travel"].map((t) => (
-                        <span
-                          key={t}
-                          className="px-3 py-1 rounded-full border border-line text-xs text-mute"
-                        >
-                          {t}
-                        </span>
-                      ))}
+                    <p className="small-caps text-faint">Today’s aphorism</p>
+                    <blockquote className="passage-serif text-xl leading-snug text-ink">
+                      “{aphorism.text}”
+                    </blockquote>
+                    <div>
+                      <p className="small-caps text-accent">
+                        {PHILOSOPHER_META[aphorism.philosopher].name}
+                      </p>
+                      <p className="text-xs text-faint">{aphorism.source}</p>
+                    </div>
+                    <div className="rounded-field border border-line bg-raised px-4 py-3">
+                      <p className="small-caps text-faint">In practice</p>
+                      <p className="text-sm text-mute leading-relaxed mt-1.5">
+                        {aphorism.note}
+                      </p>
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-4 fade-up">
-                    <p className="small-caps text-faint">Sample insight · fictional</p>
+                    <p className="small-caps text-faint">Practical guides</p>
                     <p className="font-serif text-xl font-semibold">
-                      {SAMPLE_INSIGHTS[5].title}
+                      For the situations that actually arrive
                     </p>
-                    <p className="text-sm text-mute leading-relaxed">
-                      {SAMPLE_INSIGHTS[5].body}
-                    </p>
-                    <div className="rounded-field border border-line bg-raised px-4 py-3">
-                      <p className="small-caps text-faint">Commitments kept, by week</p>
-                      <div className="flex items-end gap-2 h-16 mt-2" aria-hidden>
-                        {[3, 4, 4, 6].map((n, i) => (
-                          <div
-                            key={i}
-                            className="flex-1 bg-accent/70 rounded-sm"
-                            style={{ height: `${(n / 7) * 100}%` }}
-                          />
-                        ))}
-                      </div>
-                      <p className="text-xs text-mute mt-2">
-                        Weeks one to four: 3, 4, 4, then 6 of 7 kept.
-                      </p>
+                    <div className="space-y-2">
+                      {GUIDES.slice(0, 5).map((g) => (
+                        <div
+                          key={g.slug}
+                          className="rounded-field border border-line bg-raised px-4 py-3"
+                        >
+                          <p className="text-sm font-medium text-ink">{g.title}</p>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -541,6 +503,71 @@ function ProductPreview() {
             </div>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Library & guides                                                   */
+/* ------------------------------------------------------------------ */
+
+function LibraryAndGuides() {
+  const [dateKey, setDateKey] = useState<string | null>(null);
+  useEffect(() => setDateKey(todayKey()), []);
+
+  const aphorism = dateKey ? aphorismForDate(dateKey, 2) : null;
+  const guidePreview = GUIDES.slice(0, 6);
+
+  return (
+    <section className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+      <div className="max-w-2xl">
+        <p className="small-caps text-accent">Library and guides</p>
+        <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-balance mt-3">
+          Two thousand years of counsel, a page at a time
+        </h2>
+        <p className="text-mute leading-relaxed mt-4">
+          Forty-five annotated passages, thirty-six aphorisms with a practical
+          note apiece, and ten guides for the situations that actually arrive.
+          All of it readable in minutes, none of it asking you to write a word.
+        </p>
+      </div>
+      <div className="grid md:grid-cols-2 gap-4 mt-10">
+        <Card className="p-6">
+          <CardLabel>Today’s aphorism</CardLabel>
+          {!aphorism ? (
+            <div className="space-y-3 mt-3" aria-hidden>
+              <div className="skeleton h-16" />
+              <div className="skeleton h-10" />
+            </div>
+          ) : (
+            <>
+              <blockquote className="passage-serif text-xl leading-snug text-ink mt-3">
+                “{aphorism.text}”
+              </blockquote>
+              <p className="small-caps text-accent mt-4">
+                {PHILOSOPHER_META[aphorism.philosopher].name}
+              </p>
+              <p className="text-xs text-faint">{aphorism.source}</p>
+              <p className="text-mute text-sm leading-relaxed mt-3">
+                {aphorism.note}
+              </p>
+            </>
+          )}
+        </Card>
+        <Card className="p-6">
+          <CardLabel>Practical guides</CardLabel>
+          <ul className="mt-3 space-y-2">
+            {guidePreview.map((g) => (
+              <li key={g.slug} className="text-sm text-ink">
+                {g.title}
+              </li>
+            ))}
+          </ul>
+          <p className="text-mute text-sm leading-relaxed mt-4 border-t border-line pt-4">
+            {guidePreview[0].title} — {guidePreview[0].tagline.toLowerCase()}.
+          </p>
+        </Card>
       </div>
     </section>
   );

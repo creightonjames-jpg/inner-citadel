@@ -246,4 +246,124 @@ export const DAILY_REFLECTIONS: DailyReflection[] = [
       "If a real test arrived this afternoon, how much wall have you built? What stone will you lay this morning?",
     remember: "Every ordinary morning is masonry.",
   },
+  {
+    id: "d31",
+    passageId: "marcus-4-7",
+    principle: "Remove the verdict and the harm goes with it.",
+    question:
+      "What complaint of 'I have been harmed' are you carrying — and what remains of it once the opinion is set aside?",
+    remember: "Take away the complaint, and the harm is taken away.",
+  },
+  {
+    id: "d32",
+    passageId: "marcus-7-61",
+    principle: "Train for the wrestler's art, not the dancer's.",
+    question:
+      "What surprise is most likely to test your balance today — and what does standing firm look like?",
+    remember: "Stand ready for the sudden and unexpected.",
+  },
+  {
+    id: "d33",
+    passageId: "marcus-9-6",
+    principle: "Three present-tense things are enough.",
+    question:
+      "Clear judgment, useful action, acceptance — which of the three needs your attention most today?",
+    remember: "That is enough.",
+  },
+  {
+    id: "d34",
+    passageId: "marcus-11-18",
+    principle: "Anger costs more than the offense.",
+    question:
+      "Where is anger currently billing you more than the original wrong did?",
+    remember: "Run the accounting before the reply.",
+  },
+  {
+    id: "d35",
+    passageId: "seneca-letters-5",
+    principle: "Hope and fear are the same suspense.",
+    question:
+      "What outcome holds your calm hostage today — and what part of it do you actually steer?",
+    remember: "Live here, not in the verdict.",
+  },
+  {
+    id: "d36",
+    passageId: "seneca-letters-2",
+    principle: "Depth requires staying.",
+    question:
+      "What one idea, person, or task deserves your whole attention today, instead of a hurried visit?",
+    remember: "Everywhere means nowhere.",
+  },
+  {
+    id: "d37",
+    passageId: "chrysippus-dl-7-87",
+    principle: "Go with the grain of how things actually work.",
+    question:
+      "Where are you planning around how things ought to behave instead of how you've observed them to behave?",
+    remember: "Live according to experience, not wishes.",
+  },
+  {
+    id: "d38",
+    passageId: "marcus-5-1",
+    principle: "Rise for the work only a human being can do.",
+    question:
+      "What is the work only you can do today — the thing you would rise for without being asked?",
+    remember: "You were not made for the blankets.",
+  },
+  {
+    id: "d39",
+    passageId: "marcus-4-49",
+    principle: "Be the promontory, not the wave's argument.",
+    question:
+      "What wave is breaking on you right now — and what second sentence have you been adding after it?",
+    remember: "The rock stands, and the water calms around it.",
+  },
+  {
+    id: "d40",
+    passageId: "marcus-6-21",
+    principle: "Being corrected is a repair, not a defeat.",
+    question:
+      "Where might you be wrong right now — and who could show you, if you let them?",
+    remember: "Truth never injured anyone.",
+  },
+  {
+    id: "d41",
+    passageId: "epictetus-ench-15",
+    principle: "Behave as at a banquet: take, release, wait.",
+    question:
+      "Which dish are you leaning toward across the table — and what would waiting with decency look like?",
+    remember: "Do not detain what passes on.",
+  },
+  {
+    id: "d42",
+    passageId: "epictetus-disc-2-18",
+    principle: "Every act is a vote for who does it again.",
+    question:
+      "Which habit will today's actions feed — and is it one you want stronger?",
+    remember: "There are no one-offs.",
+  },
+  {
+    id: "d43",
+    passageId: "seneca-letters-3",
+    principle: "Deliberate at the door; trust wholly past it.",
+    question:
+      "Who is stuck in your doorway — vetted enough to be admitted, but not yet trusted with your whole confidence?",
+    remember: "Regard him as loyal, and you make him loyal.",
+  },
+  {
+    id: "d44",
+    passageId: "seneca-letters-18",
+    principle: "Rehearse the feared condition and let reality reprice it.",
+    question:
+      "Which fear could you sample deliberately this month — and what do you suspect the experiment would show?",
+    remember: "Is this the condition that I feared?",
+  },
+  {
+    id: "d45",
+    passageId: "seneca-providence-5",
+    principle: "Misfortune is the assay, not the accusation.",
+    question:
+      "What is your current fire — and what is it revealing that the easy months could not?",
+    remember: "Fire tries gold.",
+  },
 ];

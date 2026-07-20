@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Sunrise, Wind, Moon, Check, Flame, ChevronRight } from "lucide-react";
 import { useCitadel, useHydrated, currentStreak, todayProgress } from "@/lib/store";
-import { getPassage, reflectionForDate, weeklyThemeForDate } from "@/lib/content";
+import {
+  getPassage,
+  reflectionForDate,
+  weeklyThemeForDate,
+  aphorismForDate,
+} from "@/lib/content";
 import { todayKey, dayPhase, greeting, formatDate, phaseGradient } from "@/lib/time";
 import { VIRTUE_META, PHILOSOPHER_META } from "@/lib/types";
 import { ProgressRing } from "@/components/ui/ProgressRing";
@@ -38,6 +43,7 @@ export default function TodayPage() {
   const reflection = reflectionForDate(date);
   const passage = getPassage(reflection.passageId)!;
   const theme = weeklyThemeForDate(date);
+  const aphorism = aphorismForDate(date, 1);
   const morning = mornings[date];
   const evening = evenings[date];
   const todayResets = resets.filter((r) => r.date === date).length;
@@ -54,14 +60,12 @@ export default function TodayPage() {
     document.documentElement.getAttribute("data-theme") !== "light";
 
   const nextStep = !morning
-    ? { href: "/morning", label: "Begin today's reflection" }
-    : !evening && phase === "dusk"
-      ? { href: "/evening", label: "Begin the evening review" }
-      : !evening && phase === "night"
-        ? { href: "/evening", label: "Close the day honestly" }
-        : !evening
-          ? { href: "/evening", label: "Evening review, when ready" }
-          : null;
+    ? { href: "/morning", label: "Begin today's reading" }
+    : !evening && (phase === "dusk" || phase === "night")
+      ? { href: "/evening", label: "Close the day — three taps" }
+      : !evening
+        ? { href: "/evening", label: "Evening review, when ready" }
+        : null;
 
   const virtueToday = morning?.virtue ?? profile.weeklyVirtue;
 
@@ -144,8 +148,8 @@ export default function TodayPage() {
             done={Boolean(morning)}
             detail={
               morning
-                ? `Intention set · ${VIRTUE_META[morning.virtue].label}`
-                : "Prepare the day · 3–5 min"
+                ? `Read · ${VIRTUE_META[morning.virtue].label}`
+                : "A reading and two taps · 3 min"
             }
           />
           <RhythmCard
@@ -164,11 +168,11 @@ export default function TodayPage() {
             icon={<Moon className="w-5 h-5" aria-hidden />}
             title="Evening"
             done={Boolean(evening)}
-            detail={evening ? "Day reviewed" : "Review with honesty · 5 min"}
+            detail={evening ? "Day reviewed" : "Three taps · 1 min"}
           />
         </div>
 
-        {/* virtue + commitment */}
+        {/* virtue + practice */}
         <div className="grid sm:grid-cols-2 gap-3 mt-3">
           <Card className="p-5">
             <CardLabel>Today’s virtue</CardLabel>
@@ -187,19 +191,52 @@ export default function TodayPage() {
             </div>
           </Card>
           <Card className="p-5">
-            <CardLabel>Current commitment</CardLabel>
-            {morning?.commitment ? (
-              <p className="mt-3 text-ink leading-relaxed">{morning.commitment}</p>
+            <CardLabel>Today’s practice</CardLabel>
+            {morning?.practice ? (
+              <>
+                <p className="mt-3 text-ink leading-relaxed">
+                  {morning.practice.split(" — ")[0]}
+                </p>
+                {morning.practice.includes(" — ") && (
+                  <p className="text-sm text-mute mt-1 leading-relaxed">
+                    {morning.practice.split(" — ")[1]}
+                  </p>
+                )}
+              </>
+            ) : morning ? (
+              <p className="mt-3 text-mute text-sm leading-relaxed">
+                Carrying the principle — no drill today.
+              </p>
             ) : (
               <p className="mt-3 text-mute text-sm leading-relaxed">
-                Set one practical commitment in this morning’s preparation.
+                Pick one small practice in this morning’s reading. Two taps.
               </p>
             )}
           </Card>
         </div>
 
+        {/* from the stoics */}
+        <Card className="fade-up fade-up-4 mt-3 p-5 sm:p-6">
+          <CardLabel>From the Stoics</CardLabel>
+          <blockquote className="mt-3">
+            <p className="passage-serif text-lg leading-snug text-balance">
+              “{aphorism.text}”
+            </p>
+            <footer className="text-xs text-faint mt-2">
+              {PHILOSOPHER_META[aphorism.philosopher].name} · {aphorism.source}
+            </footer>
+          </blockquote>
+          <p className="text-sm text-mute mt-3 leading-relaxed">{aphorism.note}</p>
+          <Link
+            href="/library/"
+            className="inline-flex items-center gap-1 text-sm text-accent mt-3 hover:underline"
+          >
+            More from the library <ChevronRight className="w-4 h-4" aria-hidden />
+          </Link>
+        </Card>
+
         {/* remember + streak */}
-        <div className="fade-up fade-up-4 mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-line pt-6">
+        <div className="fade-up fade-up-5 mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-line pt-6">
           <p className="text-mute">
             <span className="small-caps text-faint mr-2">Remember</span>
             <span className="font-serif italic text-lg text-ink">

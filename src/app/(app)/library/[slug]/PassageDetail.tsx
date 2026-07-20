@@ -8,15 +8,10 @@ import { VirtueGlyph } from "@/components/CitadelMark";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card, CardLabel, Divider } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SaveRipple } from "@/components/ui/SaveRipple";
 import { getPassage, PASSAGES } from "@/lib/content";
-import { uid, useCitadel } from "@/lib/store";
-import { todayKey } from "@/lib/time";
 import { PHILOSOPHER_META, THEME_META, VIRTUE_META } from "@/lib/types";
 
 export function PassageDetail({ slug }: { slug: string }) {
-  const addNote = useCitadel((s) => s.addNote);
-  const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const passage = getPassage(slug);
@@ -41,26 +36,6 @@ export function PassageDetail({ slug }: { slug: string }) {
   const prev = index > 0 ? PASSAGES[index - 1] : null;
   const next = index < PASSAGES.length - 1 ? PASSAGES[index + 1] : null;
   const attribution = `${PHILOSOPHER_META[passage.philosopher].name}, ${passage.source}`;
-
-  function saveToJournal() {
-    if (!passage) return;
-    const now = new Date().toISOString();
-    addNote({
-      id: uid(),
-      date: todayKey(),
-      title: passage.source,
-      body: `“${passage.text}”\n\n`,
-      tags: ["passage"],
-      virtue: passage.virtues[0] ?? null,
-      mood: null,
-      favorite: false,
-      createdAt: now,
-      updatedAt: now,
-      kind: "free",
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1700);
-  }
 
   async function share() {
     if (!passage) return;
@@ -118,11 +93,9 @@ export function PassageDetail({ slug }: { slug: string }) {
           <p className="font-serif italic text-xl text-ink leading-relaxed">
             {passage.reflectionQuestion}
           </p>
-          <div className="mt-3">
-            <ButtonLink href="/journal/new/" variant="ghost" size="sm">
-              Write about this
-            </ButtonLink>
-          </div>
+          <p className="text-xs text-faint mt-3">
+            Carry it with you — nothing to write.
+          </p>
         </section>
 
         {/* Meta */}
@@ -154,12 +127,9 @@ export function PassageDetail({ slug }: { slug: string }) {
           </div>
         </Card>
 
-        {/* Save & share */}
+        {/* Share */}
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="secondary" onClick={saveToJournal}>
-            Save to journal
-          </Button>
-          <Button variant="ghost" onClick={share}>
+          <Button variant="secondary" onClick={share}>
             Share
           </Button>
           {copied && (
@@ -208,7 +178,6 @@ export function PassageDetail({ slug }: { slug: string }) {
         )}
       </nav>
 
-      <SaveRipple show={saved} message="Saved to your journal." />
     </main>
   );
 }

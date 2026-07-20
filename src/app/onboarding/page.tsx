@@ -297,9 +297,9 @@ export default function OnboardingPage() {
                   </h2>
                   <p className="text-sm text-mute leading-relaxed mt-2 mb-4">
                     The Companion is an on-device Socratic guide that asks follow-up
-                    questions as you journal. It is not an AI service — nothing you
-                    write is sent anywhere — and it is not a therapist. You can
-                    disable it at any time.
+                    questions when you bring it a difficult moment. It is not an AI
+                    service — nothing you say to it is sent anywhere — and it is not
+                    a therapist. You can disable it at any time.
                   </p>
                   <Chips
                     label="Enable the Companion"

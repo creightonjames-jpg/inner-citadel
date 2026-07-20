@@ -4,65 +4,62 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useCitadel, useHydrated } from "@/lib/store";
-import { getPassage, reflectionForDate } from "@/lib/content";
+import {
+  getPassage,
+  reflectionForDate,
+  practicesForVirtue,
+  aphorismForDate,
+} from "@/lib/content";
 import { todayKey, formatDate } from "@/lib/time";
 import { VIRTUES, VIRTUE_META, type Virtue } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { Card, CardLabel, Divider } from "@/components/ui/Card";
-import { Textarea, Input } from "@/components/ui/Field";
 import { PassageBlock } from "@/components/PassageBlock";
 import { VirtueGlyph } from "@/components/CitadelMark";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 
-type Step = "passage" | "reflect" | "control" | "virtue" | "commit" | "done";
-const ORDER: Step[] = ["passage", "reflect", "control", "virtue", "commit", "done"];
+type Step = "passage" | "virtue" | "practice" | "done";
+const ORDER: Step[] = ["passage", "virtue", "practice", "done"];
 
 export default function MorningPage() {
   const router = useRouter();
   const hydrated = useHydrated();
   const settings = useCitadel((s) => s.settings);
-  const profile = useCitadel((s) => s.profile);
   const saveMorning = useCitadel((s) => s.saveMorning);
   const existing = useCitadel((s) => s.mornings[todayKey()]);
 
   const date = todayKey();
   const reflection = reflectionForDate(date);
   const passage = useMemo(() => getPassage(reflection.passageId)!, [reflection]);
+  const aphorism = aphorismForDate(date, 3);
 
   const [step, setStep] = useState<Step>("passage");
-  const [intention, setIntention] = useState("");
-  const [inControl, setInControl] = useState("");
-  const [outOfControl, setOutOfControl] = useState("");
   const [virtue, setVirtue] = useState<Virtue | null>(null);
-  const [commitment, setCommitment] = useState("");
-  const [error, setError] = useState("");
+  const [practice, setPractice] = useState<string | null>(null);
 
   const idx = ORDER.indexOf(step);
-  const deep = settings.depth === "deep";
   const concise = settings.depth === "concise";
+  const deep = settings.depth === "deep";
+  const suggestions = virtue ? practicesForVirtue(virtue, date) : [];
 
   function next() {
-    setError("");
     setStep(ORDER[idx + 1]);
     window.scrollTo({ top: 0 });
   }
   function back() {
-    setError("");
     setStep(ORDER[idx - 1]);
   }
 
-  function finish() {
+  function finish(chosenPractice: string) {
     if (!virtue) return;
     saveMorning({
       date,
       reflectionId: reflection.id,
-      intention: intention.trim(),
-      inControl: inControl.trim(),
-      outOfControl: outOfControl.trim(),
       virtue,
-      commitment: commitment.trim(),
+      practice: chosenPractice,
       completedAt: new Date().toISOString(),
     });
+    setPractice(chosenPractice);
     setStep("done");
     window.scrollTo({ top: 0 });
   }
@@ -85,25 +82,24 @@ export default function MorningPage() {
         </h1>
         <Card className="mt-6 p-6 space-y-4">
           <div>
-            <CardLabel>Your intention</CardLabel>
-            <p className="mt-1">{existing.intention || "—"}</p>
+            <CardLabel>Today’s virtue</CardLabel>
+            <p className="mt-1 flex items-center gap-2">
+              <VirtueGlyph virtue={existing.virtue} className="w-5 h-5 text-accent" />
+              {VIRTUE_META[existing.virtue].label}
+            </p>
           </div>
           <div>
-            <CardLabel>Within your control</CardLabel>
-            <p className="mt-1">{existing.inControl || "—"}</p>
+            <CardLabel>Today’s practice</CardLabel>
+            <p className="mt-1">{existing.practice || "Carry the principle."}</p>
           </div>
           <div>
-            <CardLabel>Virtue</CardLabel>
-            <p className="mt-1">{VIRTUE_META[existing.virtue].label}</p>
-          </div>
-          <div>
-            <CardLabel>Commitment</CardLabel>
-            <p className="mt-1">{existing.commitment || "—"}</p>
+            <CardLabel>The principle</CardLabel>
+            <p className="mt-1 font-serif text-lg">{reflection.principle}</p>
           </div>
         </Card>
         <div className="flex gap-3 mt-6">
-          <Button variant="secondary" onClick={() => setStep("reflect")}>
-            Revise it
+          <Button variant="secondary" onClick={() => setStep("virtue")}>
+            Choose again
           </Button>
           <Button variant="ghost" onClick={() => router.push("/today")}>
             Back to today
@@ -115,7 +111,6 @@ export default function MorningPage() {
 
   return (
     <main className="w-full max-w-2xl mx-auto px-4 sm:px-6 py-8 md:py-12">
-      {/* progress dots */}
       {step !== "done" && (
         <nav aria-label="Morning steps" className="flex items-center gap-2 mb-8 no-print">
           <button
@@ -126,7 +121,7 @@ export default function MorningPage() {
             <ArrowLeft className="w-5 h-5" aria-hidden />
           </button>
           <div className="flex gap-1.5 mx-auto" aria-hidden>
-            {ORDER.slice(0, 5).map((s, i) => (
+            {ORDER.slice(0, 3).map((s, i) => (
               <span
                 key={s}
                 className={`h-1.5 rounded-full transition-all duration-500 ${
@@ -136,7 +131,7 @@ export default function MorningPage() {
             ))}
           </div>
           <span className="text-xs text-faint tabular-nums w-9 text-right">
-            {Math.min(idx + 1, 5)}/5
+            {Math.min(idx + 1, 3)}/3
           </span>
         </nav>
       )}
@@ -144,7 +139,7 @@ export default function MorningPage() {
       {step === "passage" && (
         <div className="fade-up space-y-8">
           <div>
-            <p className="small-caps text-accent">{formatDate(date)} · morning preparation</p>
+            <p className="small-caps text-accent">{formatDate(date)} · morning reading</p>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold mt-1">
               Meet the day before it meets you.
             </h1>
@@ -153,80 +148,36 @@ export default function MorningPage() {
             <PassageBlock passage={passage} size="lg" />
           </Card>
           {!concise && (
-            <div className="space-y-5">
+            <section>
+              <CardLabel>Plain language</CardLabel>
+              <p className="prose-citadel mt-2 text-mute">{passage.interpretation}</p>
+            </section>
+          )}
+          {deep && (
+            <>
               <section>
-                <CardLabel>Plain language</CardLabel>
-                <p className="prose-citadel mt-2 text-mute">{passage.interpretation}</p>
+                <CardLabel>Context</CardLabel>
+                <p className="prose-citadel mt-2 text-mute">{passage.historicalContext}</p>
               </section>
-              {deep && (
-                <section>
-                  <CardLabel>Context</CardLabel>
-                  <p className="prose-citadel mt-2 text-mute">{passage.historicalContext}</p>
-                </section>
-              )}
-            </div>
+              <section>
+                <CardLabel>A modern example</CardLabel>
+                <p className="prose-citadel mt-2 text-mute">{passage.modernExample}</p>
+              </section>
+            </>
           )}
           <Card className="p-5 border-accent/30 bg-accent-soft">
             <CardLabel className="text-accent">Today’s principle</CardLabel>
             <p className="font-serif text-xl mt-2 text-balance">{reflection.principle}</p>
           </Card>
-          <Button size="lg" onClick={next} className="w-full sm:w-auto">
-            Continue <ArrowRight className="w-4 h-4" aria-hidden />
-          </Button>
-        </div>
-      )}
-
-      {step === "reflect" && (
-        <div className="fade-up space-y-6">
-          <div>
-            <p className="small-caps text-accent">Reflection</p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1 text-balance">
+          <section>
+            <CardLabel>Carry this question</CardLabel>
+            <p className="font-serif italic text-lg mt-2 text-mute text-balance">
               {reflection.question}
-            </h1>
-          </div>
-          <Textarea
-            label="Your intention for today"
-            hint="One or two sentences. Who do you intend to be today, whatever happens?"
-            rows={4}
-            value={intention}
-            onChange={(e) => setIntention(e.target.value)}
-            placeholder="Today I intend to…"
-          />
-          <Button size="lg" onClick={next} className="w-full sm:w-auto">
-            Continue <ArrowRight className="w-4 h-4" aria-hidden />
-          </Button>
-        </div>
-      )}
-
-      {step === "control" && (
-        <div className="fade-up space-y-6">
-          <div>
-            <p className="small-caps text-accent">The two columns</p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
-              What is within your control today?
-            </h1>
-            <p className="text-mute mt-2 leading-relaxed">
-              Your own acts — judgments, words, effort, responses. Sort today’s
-              weight into the column it belongs to.
             </p>
-          </div>
-          <Textarea
-            label="Within my control"
-            rows={3}
-            value={inControl}
-            onChange={(e) => setInControl(e.target.value)}
-            placeholder="My effort on…, how I respond to…, whether I…"
-          />
-          {!concise && (
-            <Textarea
-              label="Outside my control — to be met, not managed"
-              optional
-              rows={3}
-              value={outOfControl}
-              onChange={(e) => setOutOfControl(e.target.value)}
-              placeholder="Others’ opinions, the outcome of…, the past…"
-            />
-          )}
+            <p className="text-xs text-faint mt-2">
+              Nothing to write — just take it with you.
+            </p>
+          </section>
           <Button size="lg" onClick={next} className="w-full sm:w-auto">
             Continue <ArrowRight className="w-4 h-4" aria-hidden />
           </Button>
@@ -236,7 +187,7 @@ export default function MorningPage() {
       {step === "virtue" && (
         <div className="fade-up space-y-6">
           <div>
-            <p className="small-caps text-accent">The compass</p>
+            <p className="small-caps text-accent">One tap</p>
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
               Which virtue does today require?
             </h1>
@@ -247,7 +198,10 @@ export default function MorningPage() {
                 key={v}
                 role="radio"
                 aria-checked={virtue === v}
-                onClick={() => setVirtue(v)}
+                onClick={() => {
+                  setVirtue(v);
+                  setTimeout(next, 250);
+                }}
                 className={`text-left p-5 rounded-card border transition-all duration-200 active:scale-[0.99] ${
                   virtue === v
                     ? "border-accent bg-accent-soft shadow-card"
@@ -265,48 +219,45 @@ export default function MorningPage() {
               </button>
             ))}
           </div>
-          {error && (
-            <p role="alert" className="text-sm text-danger">
-              {error}
-            </p>
-          )}
-          <Button
-            size="lg"
-            onClick={() => (virtue ? next() : setError("Choose the virtue today asks of you."))}
-            className="w-full sm:w-auto"
-          >
-            Continue <ArrowRight className="w-4 h-4" aria-hidden />
-          </Button>
         </div>
       )}
 
-      {step === "commit" && (
+      {step === "practice" && virtue && (
         <div className="fade-up space-y-6">
           <div>
-            <p className="small-caps text-accent">One action</p>
+            <p className="small-caps text-accent">One more tap</p>
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold mt-1">
-              What action will you take?
+              Choose today’s practice.
             </h1>
             <p className="text-mute mt-2 leading-relaxed">
-              One practical commitment — small enough to be certain, concrete
-              enough to be verified tonight.
+              One small drill in service of{" "}
+              <span className="text-accent">{VIRTUE_META[virtue].label.toLowerCase()}</span>.
+              Pick what fits the day.
             </p>
           </div>
-          <Input
-            label="Today I will"
-            value={commitment}
-            onChange={(e) => setCommitment(e.target.value)}
-            placeholder="e.g. Call Dana before noon and listen more than I speak"
-          />
-          {virtue && (
-            <p className="text-sm text-mute">
-              In service of <span className="text-accent">{VIRTUE_META[virtue].label.toLowerCase()}</span>
-              {profile.weeklyVirtue === virtue ? " — this week’s focus." : "."}
-            </p>
-          )}
-          <Button size="lg" onClick={finish} className="w-full sm:w-auto">
-            Complete the preparation
-          </Button>
+          <div className="space-y-3" role="radiogroup" aria-label="Practice">
+            {suggestions.map((c) => (
+              <button
+                key={c.id}
+                role="radio"
+                aria-checked={practice === c.title}
+                onClick={() => finish(`${c.title} — ${c.description}`)}
+                className="w-full text-left p-5 rounded-card border border-line bg-raised hover:border-accent hover:bg-accent-soft active:scale-[0.99] transition-all duration-200"
+              >
+                <p className="font-medium">{c.title}</p>
+                <p className="text-sm text-mute mt-1 leading-relaxed">{c.description}</p>
+              </button>
+            ))}
+            <button
+              onClick={() => finish("")}
+              className="w-full text-left p-5 rounded-card border border-line bg-transparent text-mute hover:text-ink hover:border-line-strong active:scale-[0.99] transition-all duration-200"
+            >
+              <p className="font-medium">Just carry the principle</p>
+              <p className="text-sm mt-1 leading-relaxed">
+                No drill today — the reading is enough.
+              </p>
+            </button>
+          </div>
         </div>
       )}
 
@@ -319,11 +270,19 @@ export default function MorningPage() {
             </ProgressRing>
           </div>
           <h1 className="font-serif text-3xl font-semibold mt-8">The day is prepared.</h1>
-          <p className="text-mute mt-3 max-w-sm leading-relaxed">
-            {reflection.remember}
-          </p>
+          <p className="text-mute mt-3 max-w-sm leading-relaxed">{reflection.remember}</p>
+          {practice && (
+            <p className="text-sm text-mute mt-4 max-w-sm">
+              <span className="small-caps text-faint mr-2">Today</span>
+              {practice.split(" — ")[0]}
+            </p>
+          )}
           <Divider />
-          <div className="flex flex-col sm:flex-row gap-3">
+          <blockquote className="max-w-sm">
+            <p className="passage-serif text-lg text-mute text-balance">“{aphorism.text}”</p>
+            <footer className="small-caps text-faint mt-3">{aphorism.source}</footer>
+          </blockquote>
+          <div className="flex flex-col sm:flex-row gap-3 mt-8">
             <Button onClick={() => router.push("/today")}>Return to today</Button>
             <Button variant="ghost" onClick={() => router.push(`/library/${passage.id}/`)}>
               Sit with the passage

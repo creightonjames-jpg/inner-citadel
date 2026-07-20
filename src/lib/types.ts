@@ -148,29 +148,24 @@ export interface JournalPrompt {
 /*  User data                                                          */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Practice records are deliberately tap-sized: the app asks for choices,
+ * never for writing. A day's data is a handful of enum values.
+ */
 export interface MorningEntry {
   date: string; // YYYY-MM-DD
   reflectionId: string;
-  intention: string;
-  inControl: string;
-  outOfControl: string;
   virtue: Virtue;
-  commitment: string;
+  /** the chosen practice for the day (selected, not typed) */
+  practice: string;
   completedAt: string; // ISO
 }
 
 export interface EveningEntry {
   date: string;
-  didWell: string;
-  beneathValues: string;
-  resisted: string;
+  keptPractice: "yes" | "partly" | "no" | null;
   virtuePracticed: Virtue | null;
-  lesson: string;
-  tomorrow: string;
-  notes: string;
   mood: Mood | null;
-  gratitude: string;
-  keptCommitment: boolean | null;
   completedAt: string;
 }
 
@@ -178,43 +173,8 @@ export interface ResetEntry {
   id: string;
   date: string;
   challenge: Challenge;
-  facts: string;
-  inControl: string;
   virtue: Virtue;
-  action: string;
   completedAt: string;
-}
-
-export interface JournalNote {
-  id: string;
-  date: string;
-  title: string;
-  body: string;
-  tags: string[];
-  virtue: Virtue | null;
-  mood: Mood | null;
-  favorite: boolean;
-  createdAt: string;
-  updatedAt: string;
-  /** where the note came from */
-  kind: "free" | "morning" | "evening" | "reset" | "weekly";
-}
-
-export interface WeeklyReview {
-  id: string;
-  weekOf: string; // Monday YYYY-MM-DD
-  keyMoments: string;
-  recurringChallenges: string;
-  progress: string;
-  virtuesPracticed: Virtue[];
-  commitmentsKept: number;
-  commitmentsTotal: number;
-  pattern: string;
-  principle: string;
-  suggestedVirtue: Virtue;
-  letter: string;
-  editedByUser: boolean;
-  createdAt: string;
 }
 
 export type ReflectionDepth = "concise" | "balanced" | "deep";

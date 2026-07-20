@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/AppShell";
 import { VirtueGlyph } from "@/components/CitadelMark";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Card, CardLabel, Divider } from "@/components/ui/Card";
 import { SaveRipple } from "@/components/ui/SaveRipple";
 import { getPassage, VIRTUE_CHALLENGES, VIRTUE_CONTENT } from "@/lib/content";
@@ -220,22 +220,23 @@ export default function VirtuesPage() {
         </div>
 
         <div>
-          <CardLabel className="mb-3">Reflection prompts</CardLabel>
+          <CardLabel className="mb-3">Questions to carry</CardLabel>
           <ul className="space-y-3">
             {content.prompts.map((prompt) => (
-              <li
-                key={prompt}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
-              >
+              <li key={prompt} className="flex gap-3">
+                <span
+                  className="w-1.5 h-1.5 rotate-45 bg-accent shrink-0 mt-2.5"
+                  aria-hidden="true"
+                />
                 <span className="font-serif italic text-ink leading-relaxed">
                   {prompt}
                 </span>
-                <ButtonLink href="/journal/new/" variant="ghost" size="sm">
-                  Write about this
-                </ButtonLink>
               </li>
             ))}
           </ul>
+          <p className="text-sm text-faint mt-3">
+            Carry one with you — nothing to write.
+          </p>
         </div>
 
         <div>

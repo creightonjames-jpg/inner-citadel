@@ -38,13 +38,16 @@ Never fabricate quotations — only use passages from `src/lib/content` verbatim
 - Icons: `lucide-react`. Charts: `recharts` (already installed). Motion: `framer-motion` available but prefer the CSS classes; keep all motion restrained and respect `[data-motion="reduced"]` (CSS handles it).
 
 ## Content API — `@/lib/content`
-`PASSAGES` (37 Passage), `getPassage(id)`, `DAILY_REFLECTIONS` (30), `reflectionForDate(dateKey)`, `weeklyThemeForDate(dateKey)`, `WEEKLY_THEMES` (12), `RESET_EXERCISES` (20), `resetsForChallenge(challenge)`, `resetForChallenge(challenge, dateKey)`, `JOURNAL_PROMPTS` (40), `promptForDate(dateKey)`, `VIRTUE_CONTENT` (Record<Virtue, {definition, examples[], misunderstandings[], passageIds[], prompts[]}>), `VIRTUE_CHALLENGES` (16), `SAMPLE_INSIGHTS` (10), `SAMPLE_WEEKLY_REVIEWS` (4).
+`PASSAGES` (45 Passage), `getPassage(id)`, `DAILY_REFLECTIONS` (45), `reflectionForDate(dateKey)`, `weeklyThemeForDate(dateKey)`, `WEEKLY_THEMES` (12), `RESET_EXERCISES` (20), `resetsForChallenge(challenge)`, `resetForChallenge(challenge, dateKey)`, `JOURNAL_PROMPTS` (40 — reflection questions, shown read-only), `promptForDate(dateKey)`, `VIRTUE_CONTENT` (Record<Virtue, {definition, examples[], misunderstandings[], passageIds[], prompts[]}>), `VIRTUE_CHALLENGES` (16), `practicesForVirtue(virtue, dateKey)` (3 rotating challenges), `APHORISMS` (36 Aphorism: {id, philosopher, text, source, rendering, paraphrase, note, themes}), `getAphorism(id)`, `aphorismForDate(dateKey, salt?)`, `GUIDES` (10 Guide: {slug, title, tagline, themes, essay[], advice[], passageIds[], aphorismIds[]}), `getGuide(slug)`.
+
+## v2 PRODUCT RULE — read-and-tap only
+The app never asks the user to type (except the optional Companion and the one-time onboarding name field). NO textareas, NO journaling, NO free-text inputs anywhere else. There is no journal, no insights page, no weekly review page, and no data export — these were removed. Never reference them in UI copy.
 
 ## Types — `@/lib/types`
 `Virtue`, `VIRTUES`, `VIRTUE_META` (label/latin/greek/short), `Mood`, `MOODS`, `Challenge`, `CHALLENGE_META`, `Philosopher`, `PHILOSOPHER_META`, `Theme`, `THEMES`, `THEME_META`, `Passage`, `DailyReflection`, `ResetExercise`, `WeeklyTheme`, `VirtueChallenge`, `JournalPrompt`, `MorningEntry`, `EveningEntry`, `ResetEntry`, `JournalNote`, `WeeklyReview`, `Settings`, `Profile`, `DEFAULT_SETTINGS`, `DEFAULT_PROFILE`.
 
 ## Store — `@/lib/store` (zustand + persist, key "citadel-store")
-`useCitadel(selector)` with state: `profile`, `settings`, `mornings` (Record<date,MorningEntry>), `evenings`, `resets` (ResetEntry[]), `notes` (JournalNote[]), `weeklies` (WeeklyReview[]); actions: `setProfile(patch)`, `setSettings(patch)`, `saveMorning(entry)`, `saveEvening(entry)`, `addReset(entry)`, `addNote(note)`, `updateNote(id, patch)`, `deleteNote(id)`, `saveWeekly(review)`, `deleteWeekly(id)`, `setWeeklyVirtue(v)`, `eraseAll()`.
+`useCitadel(selector)` with state: `profile`, `settings`, `mornings` (Record<date,MorningEntry>), `evenings`, `resets` (ResetEntry[]); actions: `setProfile(patch)`, `setSettings(patch)`, `saveMorning(entry)`, `saveEvening(entry)`, `addReset(entry)`, `setWeeklyVirtue(v)`, `eraseAll()`. Entry types are tap-sized: MorningEntry {date, reflectionId, virtue, practice, completedAt}; EveningEntry {date, keptPractice: "yes"|"partly"|"no"|null, virtuePracticed, mood, completedAt}; ResetEntry {id, date, challenge, virtue, completedAt}. There are NO notes/weeklies and NO addNote/updateNote/deleteNote/saveWeekly actions.
 Helpers: `useHydrated()` (bool — ALWAYS gate persisted-data UI on this; render `.skeleton` placeholders until true), `currentStreak(state)`, `todayProgress(state)`, `practicedOn(state,date)`, `uid()`.
 
 ## Time — `@/lib/time`

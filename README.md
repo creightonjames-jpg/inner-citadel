@@ -4,8 +4,14 @@ A private daily practice for clearer judgment, stronger character, and more
 deliberate action. Morning preparation · in-the-moment reset · evening review,
 built on classical Stoic sources.
 
-**Local-first by design.** No accounts, no server, no analytics. The journal
-lives in the browser's storage on the device and never leaves it.
+**Local-first and read-and-tap.** No accounts, no server, no analytics — and
+nothing to write. The app asks for a short reading and a few taps a day; the
+only data it keeps (which days you practiced, the virtues you tapped) lives in
+the browser's storage on the device and never leaves it.
+
+**Content:** 45 annotated passages, 39 aphorisms with practical notes, 10
+"On anger / On anxiety / On loss…" guides, 45 daily reflections, 20 reset
+exercises, and 12 weekly themes.
 
 ## Run it
 
@@ -37,7 +43,7 @@ Then on the phone:
 - **Android (Chrome):** open the URL → Install app.
 
 Once installed it works fully offline (the service worker precaches the app),
-and each device keeps its own private journal.
+and each device keeps its own private record of practice.
 
 To rebuild `docs/` after code changes:
 

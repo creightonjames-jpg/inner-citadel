@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Sun,
-  BookOpen,
+  Map,
   Wind,
   Library,
   Compass,
-  LineChart,
-  ScrollText,
   MessageCircle,
   Settings,
   Shield,
@@ -21,15 +19,13 @@ import { CitadelMark } from "./CitadelMark";
 
 const primary = [
   { href: "/today", label: "Today", icon: Sun },
-  { href: "/journal", label: "Journal", icon: BookOpen },
+  { href: "/guides", label: "Guides", icon: Map },
   { href: "/reset", label: "Reset", icon: Wind },
   { href: "/library", label: "Library", icon: Library },
 ];
 
 const secondary = [
-  { href: "/insights", label: "Insights", icon: LineChart },
   { href: "/virtues", label: "Virtue Compass", icon: Compass },
-  { href: "/weekly", label: "Weekly Review", icon: ScrollText },
   { href: "/companion", label: "The Companion", icon: MessageCircle },
   { href: "/settings", label: "Preferences", icon: Settings },
   { href: "/settings/privacy", label: "Privacy & Data", icon: Shield },
@@ -103,7 +99,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <p className="mt-auto px-3 text-xs text-faint leading-relaxed">
           Private by design.
           <br />
-          Your journal never leaves this device.
+          Everything stays on this device.
         </p>
       </aside>
 

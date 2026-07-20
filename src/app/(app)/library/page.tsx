@@ -7,22 +7,40 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Field";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
-import { PASSAGES } from "@/lib/content";
+import { APHORISMS, PASSAGES } from "@/lib/content";
 import type { Philosopher, Theme } from "@/lib/types";
 import { PHILOSOPHER_META, THEME_META, THEMES } from "@/lib/types";
 
+type Mode = "passages" | "aphorisms";
+
 export default function LibraryPage() {
+  const [mode, setMode] = useState<Mode>("passages");
   const [philosopher, setPhilosopher] = useState<Philosopher | "all">("all");
   const [theme, setTheme] = useState<Theme | "all">("all");
   const [query, setQuery] = useState("");
 
-  /** Philosophers actually present in the collection, in meta order. */
+  /** Philosophers actually present in the active collection, in meta order. */
   const philosophers = useMemo(() => {
-    const present = new Set(PASSAGES.map((p) => p.philosopher));
+    const present = new Set(
+      mode === "passages"
+        ? PASSAGES.map((p) => p.philosopher)
+        : APHORISMS.map((a) => a.philosopher)
+    );
     return (Object.keys(PHILOSOPHER_META) as Philosopher[]).filter((k) =>
       present.has(k)
     );
-  }, []);
+  }, [mode]);
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    // Keep filters sensible: drop a philosopher absent from the new collection.
+    const present = new Set(
+      next === "passages"
+        ? PASSAGES.map((p) => p.philosopher)
+        : APHORISMS.map((a) => a.philosopher)
+    );
+    setPhilosopher((ph) => (ph !== "all" && !present.has(ph) ? "all" : ph));
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -39,6 +57,27 @@ export default function LibraryPage() {
     });
   }, [philosopher, theme, query]);
 
+  const filteredAphorisms = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return APHORISMS.filter((a) => {
+      if (philosopher !== "all" && a.philosopher !== philosopher) return false;
+      if (theme !== "all" && !a.themes.includes(theme)) return false;
+      if (
+        q &&
+        !a.text.toLowerCase().includes(q) &&
+        !a.source.toLowerCase().includes(q) &&
+        !a.note.toLowerCase().includes(q)
+      )
+        return false;
+      return true;
+    });
+  }, [philosopher, theme, query]);
+
+  const activeCount =
+    mode === "passages" ? filtered.length : filteredAphorisms.length;
+  const activeTotal = mode === "passages" ? PASSAGES.length : APHORISMS.length;
+  const activeNoun = mode === "passages" ? "passages" : "aphorisms";
+
   const chipBase =
     "shrink-0 px-4 h-10 min-h-10 rounded-full text-sm font-medium border transition-all duration-200 active:scale-[0.97]";
   const chipOn = "bg-accent text-accent-ink border-accent";
@@ -52,6 +91,33 @@ export default function LibraryPage() {
         title="Library"
         lede="Public-domain translations and clearly-labeled paraphrases. Nothing invented."
       />
+
+      {/* Mode */}
+      <div
+        role="radiogroup"
+        aria-label="Collection"
+        className="flex gap-2 mb-6"
+      >
+        {(
+          [
+            { id: "passages", label: "Passages" },
+            { id: "aphorisms", label: "Aphorisms" },
+          ] as { id: Mode; label: string }[]
+        ).map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            role="radio"
+            aria-checked={mode === m.id}
+            onClick={() => switchMode(m.id)}
+            className={`px-5 h-11 min-h-11 rounded-full text-sm font-medium border transition-all duration-200 active:scale-[0.97] ${
+              mode === m.id ? chipOn : chipOff
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
 
       {/* Philosopher mini-bios */}
       <section aria-label="Philosophers" className="mb-6">
@@ -148,7 +214,11 @@ export default function LibraryPage() {
         <Input
           label="Search"
           type="search"
-          placeholder="Search passages and sources"
+          placeholder={
+            mode === "passages"
+              ? "Search passages and sources"
+              : "Search aphorisms, sources, and notes"
+          }
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -156,16 +226,16 @@ export default function LibraryPage() {
 
       {/* Count line */}
       <p className="text-sm text-faint mt-6 mb-4" role="status">
-        {filtered.length === PASSAGES.length
-          ? `${PASSAGES.length} passages · every attribution verified`
-          : `${filtered.length} of ${PASSAGES.length} passages · every attribution verified`}
+        {activeCount === activeTotal
+          ? `${activeTotal} ${activeNoun} · every attribution verified`
+          : `${activeCount} of ${activeTotal} ${activeNoun} · every attribution verified`}
       </p>
 
       {/* Grid */}
-      {filtered.length === 0 ? (
+      {activeCount === 0 ? (
         <EmptyState
           title="Nothing matches"
-          body="No passage fits those filters. Loosen one and the shelves refill."
+          body={`No ${mode === "passages" ? "passage" : "aphorism"} fits those filters. Loosen one and the shelves refill.`}
           action={
             <Button
               variant="secondary"
@@ -179,6 +249,43 @@ export default function LibraryPage() {
             </Button>
           }
         />
+      ) : mode === "aphorisms" ? (
+        <ul className="max-w-2xl space-y-4">
+          {filteredAphorisms.map((a) => (
+            <li key={a.id}>
+              <Card className="p-5">
+                <p className="passage-serif text-lg text-ink leading-snug">
+                  “{a.text}”
+                </p>
+                <p className="small-caps text-accent mt-3">
+                  {PHILOSOPHER_META[a.philosopher].name}
+                </p>
+                <p className="text-xs text-faint mt-0.5">
+                  {a.source} · {a.rendering}
+                  {a.paraphrase && !/paraphrase/i.test(a.rendering)
+                    ? " · paraphrase, not a direct quotation"
+                    : ""}
+                </p>
+                <p className="text-sm text-mute leading-relaxed mt-3">
+                  <span className="small-caps text-faint mr-2">
+                    In practice
+                  </span>
+                  {a.note}
+                </p>
+                <div className="flex flex-wrap gap-1.5 mt-3">
+                  {a.themes.map((t) => (
+                    <span
+                      key={t}
+                      className="px-2 py-0.5 rounded-full border border-line text-[0.7rem] text-faint"
+                    >
+                      {THEME_META[t]}
+                    </span>
+                  ))}
+                </div>
+              </Card>
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((p) => {

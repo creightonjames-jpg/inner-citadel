@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/AppShell";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SaveRipple } from "@/components/ui/SaveRipple";
 import { PassageBlock } from "@/components/PassageBlock";
 import { useCitadel, useHydrated, uid } from "@/lib/store";
 import { todayKey } from "@/lib/time";
@@ -124,7 +123,6 @@ export default function CompanionPage() {
   const hydrated = useHydrated();
   const enabled = useCitadel((s) => s.settings.companionEnabled);
   const setSettings = useCitadel((s) => s.setSettings);
-  const addNote = useCitadel((s) => s.addNote);
 
   const [messages, setMessages] = useState<Msg[]>([]);
   const [stage, setStage] = useState<StageId>("opening");
@@ -136,8 +134,6 @@ export default function CompanionPage() {
   const [passage, setPassage] = useState<Passage | null>(null);
   const [crisis, setCrisis] = useState(false);
   const [pendingText, setPendingText] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [savedOnce, setSavedOnce] = useState(false);
 
   const endRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -274,41 +270,6 @@ export default function CompanionPage() {
     pushCompanion(pick(STAGES.action, messages.length));
   }
 
-  function transcriptMarkdown(): string {
-    const lines = messages.map((m) =>
-      m.role === "companion" ? `**Companion:** ${m.text}` : `**You:** ${m.text}`
-    );
-    if (passage) {
-      lines.push(
-        "",
-        `> “${passage.text}”`,
-        `> — ${passage.source}`
-      );
-    }
-    return lines.join("\n\n");
-  }
-
-  function saveToJournal() {
-    const now = new Date().toISOString();
-    addNote({
-      id: uid(),
-      date: todayKey(),
-      title: "Companion dialogue",
-      body: transcriptMarkdown(),
-      tags: ["companion"],
-      virtue: virtue,
-      mood: null,
-      favorite: false,
-      createdAt: now,
-      updatedAt: now,
-      kind: "free",
-    });
-    setSavedOnce(true);
-    setSaved(true);
-    const t = setTimeout(() => setSaved(false), 1700);
-    timersRef.current.push(t);
-  }
-
   function startAgain() {
     setMessages([]);
     setStage("opening");
@@ -318,7 +279,6 @@ export default function CompanionPage() {
     setPassage(null);
     setCrisis(false);
     setPendingText(null);
-    setSavedOnce(false);
     pushCompanion(pick(STAGES.opening, 1));
   }
 
@@ -436,14 +396,13 @@ export default function CompanionPage() {
                 <PassageBlock passage={passage} size="md" />
               </div>
             )}
-            <p className="text-sm text-mute">Keep this in your journal?</p>
             <div className="flex flex-wrap gap-3">
-              <Button onClick={saveToJournal} disabled={savedOnce}>
-                {savedOnce ? "Saved to journal" : "Save to journal"}
-              </Button>
               <Button variant="secondary" onClick={startAgain}>
                 Start again
               </Button>
+              <ButtonLink variant="ghost" href="/today">
+                Return to today
+              </ButtonLink>
             </div>
           </div>
         )}
@@ -518,8 +477,6 @@ export default function CompanionPage() {
         The Companion is a scripted philosophical guide. It is not a therapist,
         does not diagnose, and never sends your words anywhere.
       </p>
-
-      <SaveRipple show={saved} message="Kept in your journal." />
     </main>
   );
 }

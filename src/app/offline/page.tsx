@@ -9,8 +9,9 @@ export default function OfflinePage() {
         You are offline — the citadel stands.
       </h1>
       <p className="text-mute mt-3 max-w-sm leading-relaxed">
-        Today&apos;s practice still works from the copy stored on this device,
-        and your journal is kept locally — nothing is waiting on a connection.
+        Today&apos;s practice still works from the copy stored on this device —
+        the readings, the reset, and your record of practice are all here.
+        Nothing is waiting on a connection.
       </p>
       <div className="mt-8">
         <ButtonLink href="/today">Go to today</ButtonLink>

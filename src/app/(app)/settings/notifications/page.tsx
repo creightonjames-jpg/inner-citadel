@@ -176,12 +176,6 @@ export default function NotificationsPage() {
             value={settings.middayReset ? "on" : "off"}
             onChange={(v) => setSettings({ middayReset: v === "on" })}
           />
-          <Chips
-            label="Weekly review reminder"
-            options={ON_OFF}
-            value={settings.weeklyReview ? "on" : "off"}
-            onChange={(v) => setSettings({ weeklyReview: v === "on" })}
-          />
         </Card>
 
         <Card className="p-5 sm:p-6 space-y-3">

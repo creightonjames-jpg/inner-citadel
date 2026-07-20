@@ -121,6 +121,7 @@
 html {
   background: var(--bg);
   color-scheme: dark;
+  /* no smooth-scroll: step flows jump to top intentionally */
 }
 [data-theme="light"] { color-scheme: light; }
 

@@ -9,12 +9,6 @@ import { Button } from "@/components/ui/Button";
 import { Chips, Input } from "@/components/ui/Field";
 import { SaveRipple } from "@/components/ui/SaveRipple";
 import { useCitadel, useHydrated } from "@/lib/store";
-import {
-  exportJSON,
-  exportMarkdown,
-  exportPDF,
-  exportText,
-} from "@/lib/export";
 
 const PROMISES: { title: string; detail: string }[] = [
   {
@@ -27,7 +21,7 @@ const PROMISES: { title: string; detail: string }[] = [
   },
   {
     title: "No analytics",
-    detail: "No trackers, no usage beacons, no third-party scripts watching how you reflect.",
+    detail: "No trackers, no usage beacons, no third-party scripts watching how you practice.",
   },
   {
     title: "No ads",
@@ -35,20 +29,23 @@ const PROMISES: { title: string; detail: string }[] = [
   },
   {
     title: "No data sold",
-    detail: "Your words are never transmitted, so there is nothing to sell — by design, not by policy.",
+    detail: "Nothing is ever transmitted, so there is nothing to sell — by design, not by policy.",
   },
 ];
 
-type ClearKey = "resets" | "notes" | "weeklies" | "reflections";
+type ClearKey = "resets" | "mornings" | "evenings";
 
 const CLEAR_ACTIONS: { key: ClearKey; label: string; confirm: string }[] = [
   { key: "resets", label: "Clear resets", confirm: "Tap again to clear all resets" },
-  { key: "notes", label: "Clear journal notes", confirm: "Tap again to clear all notes" },
-  { key: "weeklies", label: "Clear weekly reviews", confirm: "Tap again to clear all weekly reviews" },
   {
-    key: "reflections",
-    label: "Clear morning & evening reflections",
-    confirm: "Tap again to clear all reflections",
+    key: "mornings",
+    label: "Clear morning records",
+    confirm: "Tap again to clear all morning records",
+  },
+  {
+    key: "evenings",
+    label: "Clear evening records",
+    confirm: "Tap again to clear all evening records",
   },
 ];
 
@@ -58,8 +55,6 @@ export default function PrivacyPage() {
   const mornings = useCitadel((s) => s.mornings);
   const evenings = useCitadel((s) => s.evenings);
   const resets = useCitadel((s) => s.resets);
-  const notes = useCitadel((s) => s.notes);
-  const weeklies = useCitadel((s) => s.weeklies);
   const companionEnabled = useCitadel((s) => s.settings.companionEnabled);
   const setSettings = useCitadel((s) => s.setSettings);
   const eraseAll = useCitadel((s) => s.eraseAll);
@@ -79,7 +74,7 @@ export default function PrivacyPage() {
     if (!hydrated) return;
     const raw = localStorage.getItem("citadel-store");
     setSizeKB(raw ? Math.max(0.1, Math.round((raw.length / 1024) * 10) / 10) : 0);
-  }, [hydrated, mornings, evenings, resets, notes, weeklies]);
+  }, [hydrated, mornings, evenings, resets]);
 
   function showRipple() {
     setRipple(true);
@@ -96,9 +91,8 @@ export default function PrivacyPage() {
     }
     setArmed(null);
     if (key === "resets") useCitadel.setState({ resets: [] });
-    if (key === "notes") useCitadel.setState({ notes: [] });
-    if (key === "weeklies") useCitadel.setState({ weeklies: [] });
-    if (key === "reflections") useCitadel.setState({ mornings: {}, evenings: {} });
+    if (key === "mornings") useCitadel.setState({ mornings: {} });
+    if (key === "evenings") useCitadel.setState({ evenings: {} });
     showRipple();
   }
 
@@ -121,13 +115,10 @@ export default function PrivacyPage() {
     );
   }
 
-  const bundle = { mornings, evenings, resets, notes, weeklies };
   const counts = [
-    { label: "Morning reflections", n: Object.keys(mornings).length },
-    { label: "Evening reflections", n: Object.keys(evenings).length },
+    { label: "Mornings", n: Object.keys(mornings).length },
+    { label: "Evenings", n: Object.keys(evenings).length },
     { label: "Resets", n: resets.length },
-    { label: "Journal notes", n: notes.length },
-    { label: "Weekly reviews", n: weeklies.length },
   ];
 
   return (
@@ -135,7 +126,7 @@ export default function PrivacyPage() {
       <PageHeader
         eyebrow="Settings"
         title="Privacy &amp; data"
-        lede="What is stored, where it lives, and the controls to export or remove it."
+        lede="What is stored, where it lives, and the controls to remove it."
       />
 
       <div className="space-y-4">
@@ -155,9 +146,9 @@ export default function PrivacyPage() {
             ))}
           </ul>
           <p className="text-sm text-mute leading-relaxed border-t border-line pt-4">
-            What is stored, plainly: your morning and evening reflections,
-            journal entries, resets, weekly reviews, and your preferences.
-            Nothing else.
+            What is stored, plainly: which days you practiced, the virtues and
+            moods you tapped, and your preferences. The app has no journal —
+            there is nothing written to store.
           </p>
         </Card>
 
@@ -177,29 +168,6 @@ export default function PrivacyPage() {
               </li>
             ))}
           </ul>
-        </Card>
-
-        {/* Export */}
-        <Card className="p-5 sm:p-6 space-y-4">
-          <CardLabel>Export</CardLabel>
-          <p className="text-sm text-mute leading-relaxed">
-            Your journal is yours. Take a copy any time, in any of these
-            formats — the file is generated on this device.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button variant="secondary" onClick={() => exportPDF(bundle)}>
-              Export PDF
-            </Button>
-            <Button variant="secondary" onClick={() => exportMarkdown(bundle)}>
-              Export Markdown
-            </Button>
-            <Button variant="secondary" onClick={() => exportText(bundle)}>
-              Export text
-            </Button>
-            <Button variant="secondary" onClick={() => exportJSON(bundle)}>
-              Export JSON
-            </Button>
-          </div>
         </Card>
 
         {/* AI & data controls */}
@@ -249,9 +217,9 @@ export default function PrivacyPage() {
             ) : (
               <div className="space-y-3">
                 <p className="text-sm text-mute leading-relaxed">
-                  This removes every reflection, note, reset, review, and
-                  preference from this device. It cannot be undone. Type
-                  ERASE to confirm.
+                  This removes every practice record, reset, and preference
+                  from this device. It cannot be undone. Type ERASE to
+                  confirm.
                 </p>
                 <Input
                   label="Type ERASE to confirm"
@@ -287,8 +255,8 @@ export default function PrivacyPage() {
           <CardLabel>Cloud sync</CardLabel>
           <p className="text-sm text-mute leading-relaxed">
             There is no sync in the local edition — intentionally. If sync
-            ever arrives, it will be end-to-end encrypted and strictly opt-in.
-            Until then, exports above are the way to move your journal.
+            ever arrives, it will be end-to-end encrypted and strictly
+            opt-in. Until then, your practice simply lives here.
           </p>
         </Card>
       </div>

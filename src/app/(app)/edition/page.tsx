@@ -5,18 +5,24 @@ import { PageHeader } from "@/components/AppShell";
 import { Card, CardLabel } from "@/components/ui/Card";
 
 const INCLUDED = [
-  "Daily morning and evening practice",
+  "Daily reading and practice, morning and evening",
   "The reset tool for difficult moments",
-  "Full journal with tags and search",
-  "The complete passage library",
-  "Insights from your own reflections",
-  "Weekly reviews",
+  "45 annotated passages",
+  "39 aphorisms",
+  "10 practical guides",
+  "The Virtue Compass",
   "The Companion, an on-device guide",
-  "Exports — PDF, Markdown, text, JSON",
   "Offline use as an installed PWA",
 ];
 
-const ABSENT = ["Accounts", "Cloud storage", "Analytics", "Ads", "Subscriptions"];
+const ABSENT = [
+  "Accounts",
+  "Cloud storage",
+  "Analytics",
+  "Ads",
+  "Subscriptions",
+  "Nothing to type — the practice is read and tap",
+];
 
 export default function EditionPage() {
   return (

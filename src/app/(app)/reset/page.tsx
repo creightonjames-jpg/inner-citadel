@@ -15,13 +15,11 @@ import {
 } from "@/lib/types";
 import { Button } from "@/components/ui/Button";
 import { Card, CardLabel } from "@/components/ui/Card";
-import { Textarea } from "@/components/ui/Field";
-import { SaveRipple } from "@/components/ui/SaveRipple";
 import { VirtueGlyph } from "@/components/CitadelMark";
 
 const CHALLENGES = Object.keys(CHALLENGE_META) as Challenge[];
 
-type Stage = "choose" | "breathe" | "facts" | "control" | "virtue" | "action" | "done";
+type Stage = "choose" | "breathe" | "see" | "sort" | "virtue" | "act" | "done";
 
 export default function ResetPage() {
   const router = useRouter();
@@ -31,11 +29,7 @@ export default function ResetPage() {
 
   const [stage, setStage] = useState<Stage>("choose");
   const [challenge, setChallenge] = useState<Challenge | null>(null);
-  const [facts, setFacts] = useState("");
-  const [inControl, setInControl] = useState("");
   const [virtue, setVirtue] = useState<Virtue | null>(null);
-  const [action, setAction] = useState("");
-  const [saved, setSaved] = useState(false);
 
   const exercise = challenge ? resetForChallenge(challenge, todayKey()) : null;
   const passage = exercise?.passageId ? getPassage(exercise.passageId) : null;
@@ -47,19 +41,15 @@ export default function ResetPage() {
     window.scrollTo({ top: 0 });
   }
 
-  function finish(save: boolean) {
-    if (save && challenge && virtue) {
+  function finish() {
+    if (challenge && virtue) {
       addReset({
         id: uid(),
         date: todayKey(),
         challenge,
-        facts: facts.trim(),
-        inControl: inControl.trim(),
         virtue,
-        action: action.trim() || exercise?.action || "",
         completedAt: new Date().toISOString(),
       });
-      setSaved(true);
     }
     setStage("done");
     window.scrollTo({ top: 0 });
@@ -74,13 +64,19 @@ export default function ResetPage() {
     );
   }
 
+  const backTarget: Partial<Record<Stage, Stage>> = {
+    breathe: "choose",
+    see: "breathe",
+    sort: "see",
+    virtue: "sort",
+    act: "virtue",
+  };
+
   return (
     <main className="w-full max-w-lg mx-auto px-4 sm:px-6 py-8 md:py-12">
-      <SaveRipple show={saved} message="Kept in your journal." />
-
       {stage !== "choose" && stage !== "done" && (
         <button
-          onClick={() => setStage(stage === "breathe" ? "choose" : "breathe")}
+          onClick={() => setStage(backTarget[stage] ?? "choose")}
           aria-label="Back"
           className="p-2 -ml-2 mb-4 text-mute hover:text-ink rounded-full no-print"
         >
@@ -113,44 +109,36 @@ export default function ResetPage() {
         <BreathStage
           challengeLabel={CHALLENGE_META[challenge].label.toLowerCase()}
           soundOn={soundOn}
-          onDone={() => setStage("facts")}
+          onDone={() => setStage("see")}
         />
       )}
 
-      {stage === "facts" && exercise && (
+      {stage === "see" && exercise && (
         <div className="fade-up space-y-6">
-          <StepHeading n={2} title="Name the facts, without judgment" />
-          <p className="text-mute leading-relaxed">{exercise.reframe}</p>
-          <Textarea
-            label="What would a camera have recorded?"
-            optional
-            rows={3}
-            value={facts}
-            onChange={(e) => setFacts(e.target.value)}
-            placeholder="Just the facts — no verdicts."
-          />
-          <Button size="lg" className="w-full" onClick={() => setStage("control")}>
-            Continue
+          <StepHeading n={2} title="See it plainly" />
+          <p className="prose-citadel text-lg leading-relaxed">{exercise.reframe}</p>
+          <p className="text-sm text-faint">
+            Silently name what happened — only what a camera would have
+            recorded. No verdicts yet.
+          </p>
+          <Button size="lg" className="w-full" onClick={() => setStage("sort")}>
+            Named. Continue
           </Button>
         </div>
       )}
 
-      {stage === "control" && exercise && (
+      {stage === "sort" && exercise && (
         <div className="fade-up space-y-6">
           <StepHeading n={3} title="Separate what is yours" />
-          <Card className="p-4 bg-accent-soft border-accent/30">
-            <p className="text-sm leading-relaxed">{exercise.controlHint}</p>
+          <Card className="p-5 bg-accent-soft border-accent/30">
+            <p className="leading-relaxed">{exercise.controlHint}</p>
           </Card>
-          <Textarea
-            label="Within my control, right now"
-            optional
-            rows={3}
-            value={inControl}
-            onChange={(e) => setInControl(e.target.value)}
-            placeholder="My next words, my next hour…"
-          />
+          <p className="text-sm text-faint">
+            Hold the two columns in mind: yours — your next words, your next
+            hour. Not yours — everything already done, and everyone else.
+          </p>
           <Button size="lg" className="w-full" onClick={() => setStage("virtue")}>
-            Continue
+            Sorted. Continue
           </Button>
         </div>
       )}
@@ -164,7 +152,10 @@ export default function ResetPage() {
                 key={v}
                 role="radio"
                 aria-checked={virtue === v}
-                onClick={() => setVirtue(v)}
+                onClick={() => {
+                  setVirtue(v);
+                  setTimeout(() => setStage("act"), 250);
+                }}
                 className={`p-4 min-h-14 rounded-card border text-left transition-all duration-200 active:scale-[0.98] ${
                   virtue === v
                     ? "border-accent bg-accent-soft"
@@ -181,35 +172,19 @@ export default function ResetPage() {
           <p className="text-sm text-mute">
             Suggested for this moment: {VIRTUE_META[exercise.virtue].label.toLowerCase()}.
           </p>
-          <Button size="lg" className="w-full" onClick={() => setStage("action")}>
-            Continue
-          </Button>
         </div>
       )}
 
-      {stage === "action" && exercise && (
+      {stage === "act" && exercise && (
         <div className="fade-up space-y-6">
-          <StepHeading n={5} title="Choose the next honorable action" />
-          <Card className="p-4">
-            <CardLabel>One option</CardLabel>
-            <p className="mt-2 leading-relaxed text-sm">{exercise.action}</p>
+          <StepHeading n={5} title="The next honorable action" />
+          <Card className="p-6">
+            <CardLabel>Try this</CardLabel>
+            <p className="mt-3 text-lg leading-relaxed">{exercise.action}</p>
           </Card>
-          <Textarea
-            label="Your next action"
-            optional
-            rows={2}
-            value={action}
-            onChange={(e) => setAction(e.target.value)}
-            placeholder="Or write your own…"
-          />
-          <div className="flex flex-col gap-2.5">
-            <Button size="lg" className="w-full" onClick={() => finish(true)}>
-              Done — keep a record
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={() => finish(false)}>
-              Done — no record needed
-            </Button>
-          </div>
+          <Button size="lg" className="w-full" onClick={finish}>
+            I know my next move
+          </Button>
         </div>
       )}
 
@@ -234,10 +209,7 @@ export default function ResetPage() {
               onClick={() => {
                 setStage("choose");
                 setChallenge(null);
-                setFacts("");
-                setInControl("");
-                setAction("");
-                setSaved(false);
+                setVirtue(null);
               }}
             >
               Reset again

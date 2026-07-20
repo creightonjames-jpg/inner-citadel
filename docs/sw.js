@@ -3,7 +3,7 @@
  * offline fallback. Everything the app needs ships in the static export,
  * so once visited it works fully offline. */
 
-const VERSION = "citadel-v2";
+const VERSION = "citadel-v3";
 // Serve from any base path (domain root or a GitHub Pages project subpath):
 // everything is resolved against the service worker's own location.
 const BASE = self.location.pathname.replace(/\/sw\.js$/, "");
@@ -14,12 +14,9 @@ const PRECACHE = [
   "/morning/",
   "/reset/",
   "/evening/",
-  "/journal/",
-  "/journal/new/",
+  "/guides/",
   "/library/",
   "/virtues/",
-  "/insights/",
-  "/weekly/",
   "/companion/",
   "/settings/",
   "/settings/privacy/",
